@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tk-dark: #0a0F1C;
+  --color-tk-pink: #ff0080;
+  --color-tk-surface: #131b2e;
+  --color-tk-muted: #94a3b8;
+
+  --font-sans: 'Host Grotesk Variable', sans-serif;
+  --font-heading: 'Syne Variable', sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-tk-dark);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}
