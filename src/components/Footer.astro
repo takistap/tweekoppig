@@ -1,0 +1,86 @@
+---
+const linksCol1 = [
+    { label: "Retainer", href: "/retainer/" },
+    { label: "Discoverysessie", href: "/discoverysessie/" },
+    { label: "Ons werk", href: "/klantcases/" },
+    { label: "Blogs", href: "/onze-verhalen/" },
+];
+
+const linksCol2 = [
+    { label: "Concept", href: "/concept/" },
+    { label: "Veelgestelde vragen", href: "/veel-gestelde-vragen/" },
+    { label: "Over ons", href: "/over-ons/" },
+    { label: "Contact", href: "/contact/" },
+];
+---
+
+<footer class="border-t border-black/5 bg-tk-bg pt-20 pb-10">
+    <div class="mx-auto tk-container">
+        <div class="grid items-center gap-12 md:grid-cols-12">
+            <!-- Foto Floor & Takis (zet jullie transparante PNG/WebP in public/images/team-footer.webp) -->
+            <div class="md:col-span-3">
+                <div class="flex h-48 w-48 items-center justify-center rounded-full bg-black/5 text-xs text-tk-muted">
+                    Foto Floor & Takis
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="md:col-span-4">
+                <h2 class="text-3xl font-medium leading-tight text-tk-dark">
+                    Benieuwd wat we voor jou kunnen doen?
+                </h2>
+                <a
+                    href="#kennismaking"
+                    class="mt-6 inline-block rounded-md bg-tk-dark px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-tk-pink"
+                >
+                    Plan een kennismaking
+                </a>
+            </div>
+
+            <!-- 2 kolommen met links -->
+            <div class="grid grid-cols-2 gap-x-8 gap-y-2 md:col-span-5">
+                <ul class="divide-y divide-black/10">
+                    {linksCol1.map((link) => (
+                        <li>
+                            <a
+                                href={link.href}
+                                class="group flex items-center gap-3 py-3 text-sm text-tk-dark transition-colors hover:text-tk-pink"
+                            >
+                                <span class="text-tk-pink transition-transform group-hover:translate-x-0.5">
+                                    ↗
+                                </span>
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+                <ul class="divide-y divide-black/10">
+                    {linksCol2.map((link) => (
+                        <li>
+                            <a
+                                href={link.href}
+                                class="group flex items-center gap-3 py-3 text-sm text-tk-dark transition-colors hover:text-tk-pink"
+                            >
+                                <span class="text-tk-pink transition-transform group-hover:translate-x-0.5">
+                                    ↗
+                                </span>
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Onderbalk -->
+        <div class="mt-16 border-t border-black/5 pt-6 text-xs text-tk-muted">
+            Tweekoppig | Binckhorstlaan 36-M341, 2516 BE Den Haag |
+            <a
+                href="/algemene-voorwaarden/"
+                class="underline hover:text-tk-pink"
+            >
+                Algemene voorwaarden
+            </a>
+        </div>
+    </div>
+</footer>

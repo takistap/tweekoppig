@@ -1,0 +1,105 @@
+---
+interface Props {
+    titel: string;
+    intro: string;
+    tekst: string;
+}
+const { titel, intro, tekst } = Astro.props;
+---
+
+<section id="kennismaking" class="tk-container tk-section">
+    <div class="grid lg:grid-cols-12">
+        <div class="lg:col-span-6 lg:col-start-2">
+            <h2 class="tk-theme-adapt">{titel}</h2>
+        </div>
+    </div>
+
+    <div class="mt-12 grid items-start gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-4 lg:col-start-2">
+            <h6 class="text-tk-muted">{intro}</h6>
+            <p class="mt-4 opacity-85 tk-theme-adapt">{tekst}</p>
+        </div>
+
+        <form
+            action="https://api.web3forms.com/submit"
+            method="POST"
+            class="space-y-6 rounded-lg bg-tk-dark p-8 text-white lg:col-span-6 lg:p-10"
+        >
+            <input
+                type="hidden"
+                name="access_key"
+                value="JOUW_ACCESS_KEY_HIER"
+            />
+            <input type="checkbox" name="botcheck" class="hidden" />
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="relative">
+                    <label
+                        for="naam"
+                        class="absolute top-0 left-4 -translate-y-1/2 bg-tk-dark px-2.5 text-[18px] leading-none text-white"
+                    >
+                        Naam <span class="text-tk-pink">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="naam"
+                        name="naam"
+                        required
+                        class="min-h-[60px] w-full rounded-[3px] border border-white/50 bg-transparent p-5 text-[18px] text-white focus:border-tk-pink focus:outline-none"
+                    />
+                </div>
+
+                <div class="relative">
+                    <label
+                        for="email"
+                        class="absolute top-0 left-4 -translate-y-1/2 bg-tk-dark px-2.5 text-[18px] leading-none text-white"
+                    >
+                        E-mailadres <span class="text-tk-pink">*</span>
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        class="min-h-[60px] w-full rounded-[3px] border border-white/50 bg-transparent p-5 text-[18px] text-white focus:border-tk-pink focus:outline-none"
+                    />
+                </div>
+            </div>
+
+            <div class="relative">
+                <label
+                    for="bedrijf"
+                    class="absolute top-0 left-4 -translate-y-1/2 bg-tk-dark px-2.5 text-[18px] leading-none text-white"
+                >
+                    Organisatie / bedrijf
+                </label>
+                <input
+                    type="text"
+                    id="bedrijf"
+                    name="bedrijf"
+                    class="min-h-[60px] w-full rounded-[3px] border border-white/50 bg-transparent p-5 text-[18px] text-white focus:border-tk-pink focus:outline-none"
+                />
+            </div>
+
+            <div class="relative">
+                <label
+                    for="bericht"
+                    class="absolute top-0 left-4 -translate-y-1/2 bg-tk-dark px-2.5 text-[18px] leading-none text-white"
+                >
+                    Waar kunnen we je mee helpen?{" "}
+                    <span class="text-tk-pink">*</span>
+                </label>
+                <textarea
+                    id="bericht"
+                    name="bericht"
+                    required
+                    class="min-h-[180px] w-full rounded-[3px] border border-white/50 bg-transparent p-5 text-[18px] text-white focus:border-tk-pink focus:outline-none"
+                ></textarea>
+            </div>
+
+            <button type="submit" class="tk-btn tk-btn-pink">
+                Verstuur bericht
+            </button>
+        </form>
+    </div>
+</section>

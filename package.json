@@ -6,16 +6,25 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "tinacms dev -c \"astro dev\"",
+    "build": "tinacms build && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.1",
     "@fontsource-variable/host-grotesk": "^5.3.1",
     "@fontsource-variable/syne": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@tinacms/astro": "^0.8.0",
     "astro": "^7.5.2",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "tinacms": "^3.15.2"
+  },
+  "devDependencies": {
+    "@tinacms/cli": "^4.0.5",
+    "@types/node": "^26.6.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   }
 }

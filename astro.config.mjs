@@ -1,11 +1,14 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
+import tina from '@tinacms/astro/integration';
+import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 
-// https://astro.build/config
 export default defineConfig({
+  integrations: [tina()],
   vite: {
-    plugins: [tailwindcss()]
-  }
+    plugins: [tailwindcss(), tinaAdminDevRedirect()],
+    ssr: {
+      noExternal: ['@tinacms/astro', '@tinacms/bridge'],
+    },
+  },
 });

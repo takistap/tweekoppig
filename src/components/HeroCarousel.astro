@@ -1,0 +1,163 @@
+---
+import VideoFacade from "./VideoFacade.astro";
+
+interface Props {
+    cases: any[];
+}
+const { cases = [] } = Astro.props;
+---
+
+<section class="tk-container py-8" id="hero-carousel">
+    {cases.length === 0 ? (
+        <div class="flex aspect-video items-center justify-center rounded-xl bg-tk-dark text-white/60">
+            Geen uitgelichte klantcases gevonden
+        </div>
+    ) : (
+        <div class="relative" id="hero-carousel-track">
+            {cases.map((item, index) => {
+                const fields = item.klantcaseFields || {};
+                const poster =
+                    item.featuredImage?.node?.sourceUrl ||
+                    fields.videostill?.node?.sourceUrl ||
+                    fields.groteFoto?.node?.sourceUrl ||
+                    "";
+                const logoUrl =
+                    typeof fields.opdrachtgeverLogo === "string"
+                        ? fields.opdrachtgeverLogo
+                        : fields.opdrachtgeverLogo?.node?.sourceUrl || "";
+                const usps = fields.uspIcons || [];
+
+                return (
+                    <div
+                        class={`carousel-slide ${index === 0 ? "block" : "hidden"}`}
+                        data-index={index}
+                    >
+                        <VideoFacade
+                            videoRaw={fields.groteVideo}
+                            ivoryRaw={fields.groteIvory}
+                            posterUrl={poster}
+                            alt={
+                                item.featuredImage?.node?.altText || item.title
+                            }
+                            href={`/klantcases/${item.slug}/`}
+                            logoUrl={logoUrl}
+                            priority={index === 0}
+                        />
+
+                        <!-- 3fr - 5fr - 4fr verdeling zoals .tk-row-info -->
+                        <div class="mt-14 grid items-start gap-8 lg:grid-cols-12">
+                            <div class="lg:col-span-4">
+                                <h3 class="tk-theme-adapt">{item.title}</h3>
+                                <a
+                                    href={`/klantcases/${item.slug}/`}
+                                    class="mt-6 tk-btn"
+                                >
+                                    Bekijk case
+                                </a>
+                            </div>
+
+                            <ul class="tk-list-styled w-fit lg:col-span-4 lg:col-start-8">
+                                {usps.map((usp: string) => (
+                                    <li class="whitespace-nowrap pr-6 tk-theme-adapt">
+                                        {usp}
+                                    </li>
+                                ))}
+                            </ul>
+
+                            <!-- Diamant indicators -->
+                            <div class="flex items-center justify-end gap-2 lg:col-span-1 lg:col-start-12">
+                                {cases.map((_, dotIndex) => (
+                                    <button
+                                        type="button"
+                                        class="carousel-dot h-4 w-4 cursor-pointer bg-contain bg-center bg-no-repeat transition-transform"
+                                        style={`background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                                            dotIndex === index
+                                                ? "Diamand.svg"
+                                                : "Diamand_Leeg.svg"
+                                        }'); opacity: ${dotIndex === index ? "1" : "0.5"}; transform: scale(${
+                                            dotIndex === index ? "1.2" : "1"
+                                        });`}
+                                        data-target={dotIndex}
+                                        aria-label={`Ga naar slide ${dotIndex + 1}`}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    )}
+</section>
+
+<script>
+    const carouselSection = document.getElementById("hero-carousel");
+    const slides = document.querySelectorAll<HTMLElement>(".carousel-slide");
+    const dots = document.querySelectorAll<HTMLElement>(".carousel-dot");
+
+    let currentIndex = 0;
+    let videoIsPlayingInSlider = false;
+    let autoplayTimer: ReturnType<typeof setInterval> | null = null;
+
+    function showSlide(targetIndex: number) {
+        if (slides.length === 0) return;
+
+        // Pauzeer eventuele spelende video in de huidige slide voordat we wisselen
+        const currentSlide = slides[currentIndex];
+        if (currentSlide) {
+            window.dispatchEvent(
+                new CustomEvent("tk:pause-videos-in", {
+                    detail: { container: currentSlide },
+                }),
+            );
+        }
+
+        currentIndex = (targetIndex + slides.length) % slides.length;
+        videoIsPlayingInSlider = false;
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("hidden", i !== currentIndex);
+            slide.classList.toggle("block", i === currentIndex);
+        });
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        if (slides.length <= 1 || videoIsPlayingInSlider) return;
+        autoplayTimer = setInterval(() => {
+            showSlide(currentIndex + 1);
+        }, 5000);
+    }
+
+    function stopAutoplay() {
+        if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+    }
+
+    dots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+            const target = Number(dot.getAttribute("data-target"));
+            showSlide(target);
+            startAutoplay();
+        });
+    });
+
+    // Pauzeer autoplay als de muis boven de carrousel hangt
+    carouselSection?.addEventListener("mouseenter", stopAutoplay);
+    carouselSection?.addEventListener("mouseleave", () => {
+        if (!videoIsPlayingInSlider) startAutoplay();
+    });
+
+    // Zodra er een video in de carrousel wordt gestart: stop de slide-timer!
+    window.addEventListener("tk:video-play", ((e: CustomEvent) => {
+        const facade = e.detail?.facade as HTMLElement | undefined;
+        if (facade && carouselSection?.contains(facade)) {
+            videoIsPlayingInSlider = true;
+            stopAutoplay();
+        }
+    }) as EventListener);
+
+    startAutoplay();
+</script>

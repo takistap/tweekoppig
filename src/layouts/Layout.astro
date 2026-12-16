@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import "@fontsource-variable/syne";
 import "@fontsource-variable/host-grotesk";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
 
 interface Props {
     title?: string;
@@ -18,7 +20,9 @@ const { title = "Tweekoppig" } = Astro.props;
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
     </head>
-    <body class="bg-tk-dark text-white antialiased selection:bg-tk-pink selection:text-white">
+    <body class="bg-tk-bg text-tk-dark antialiased selection:bg-tk-pink selection:text-white">
+        <Navbar />
         <slot />
+        <Footer />
     </body>
 </html>

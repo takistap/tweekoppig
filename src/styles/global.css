@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-tk-dark: #0a0F1C;
-  --color-tk-pink: #ff0080;
-  --color-tk-surface: #131b2e;
-  --color-tk-muted: #94a3b8;
+  --color-tk-bg: #F6F6F6;
+  --color-tk-dark: #0A0F1C;
+  --color-tk-pink: #FF0080;
+  --color-tk-lavender: #E5E2FF;
+  --color-tk-muted: #606C96;
 
   --font-sans: 'Host Grotesk Variable', sans-serif;
   --font-heading: 'Syne Variable', sans-serif;
@@ -12,13 +13,215 @@
 
 @layer base {
   html {
-    background-color: var(--color-tk-dark);
-    color: #ffffff;
+    background-color: var(--color-tk-bg);
+    color: var(--color-tk-dark);
     font-family: var(--font-sans);
+    font-size: 16px;
     scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-tk-bg);
+    color: var(--color-tk-dark);
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    font-weight: 300;
+    line-height: 1.65;
+    transition: background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                color 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    transition: color 0.6s ease;
   }
+
+  h1 {
+    font-size: clamp(2.4rem, 1.6rem + 2.5vw, 4.25rem);
+    line-height: 1.08;
+  }
+
+  h2 {
+    font-size: clamp(2.15rem, 1.45rem + 2.2vw, 3.75rem);
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: clamp(1.7rem, 1.3rem + 1.25vw, 2.6rem);
+    line-height: 1.18;
+  }
+
+  h4 {
+    font-size: clamp(1.35rem, 1.15rem + 0.65vw, 1.85rem);
+    line-height: 1.25;
+  }
+
+  h5 {
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.35rem);
+    line-height: 1.35;
+  }
+
+  h6 {
+    font-family: var(--font-sans);
+    font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+}
+
+/* --- BREDE CONTAINER (1550px) --- */
+.tk-container {
+  width: 100%;
+  max-width: 1550px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3vw, 3.125rem);
+}
+
+/* --- FLUID SECTIE SPACING (Grote luchtige marges tussen banen) --- */
+.tk-section {
+  padding-block: clamp(6rem, 11vw, 10.5rem);
+}
+
+/* --- VIEWPORT KLEURMODI (Hele pagina kleurt mee) --- */
+body[data-theme="dark"] {
+  background-color: var(--color-tk-dark);
+  color: #F6F6F6;
+}
+
+body[data-theme="lavender"] {
+  background-color: var(--color-tk-lavender);
+  color: var(--color-tk-dark);
+}
+
+.tk-theme-adapt {
+  color: var(--color-tk-dark);
+  transition: color 0.6s ease;
+}
+
+body[data-theme="dark"] .tk-theme-adapt {
+  color: #F6F6F6;
+}
+
+/* --- DIAMANT ACHTER 1E LETTER --- */
+.tk-heading-diamond {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.tk-heading-diamond::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: -10px;
+  width: 90px;
+  height: 90px;
+  background: url('https://tweekoppig.nl/wp-content/uploads/2026/01/Diamand.svg') no-repeat center / contain;
+  z-index: -1;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+  .tk-heading-diamond::before {
+    width: 80px;
+    height: 80px;
+    top: -15px;
+    left: -22px;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-heading-diamond::before {
+    width: 60px;
+    height: 60px;
+    top: -10px;
+    left: -15px;
+  }
+}
+
+/* --- LIJSTEN MET DIAMANTJES (.tk-list-styled) --- */
+.tk-list-styled {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tk-list-styled li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(10, 15, 28, 0.2);
+  padding: 12px 0;
+  transition: color 0.6s ease, border-color 0.6s ease;
+}
+
+.tk-list-styled li:first-child {
+  padding-top: 0;
+}
+
+.tk-list-styled li::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 15px;
+  background: url('https://tweekoppig.nl/wp-content/uploads/2026/01/Diamand.svg') no-repeat center / contain;
+}
+
+body[data-theme="dark"] .tk-list-styled li {
+  color: #F6F6F6;
+  border-bottom-color: rgba(255, 255, 255, 0.25);
+}
+
+/* --- KNOPPEN --- */
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  padding: 12px 24px;
+  font-size: 18px;
+  font-weight: 400;
+  border-radius: 8px;
+  background-color: var(--color-tk-dark);
+  color: #F6F6F6;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 15px rgba(10, 15, 28, 0.15);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: pointer;
+}
+
+.tk-btn:hover {
+  background-color: var(--color-tk-pink);
+  border-color: var(--color-tk-pink);
+  color: #ffffff;
+  transform: translateY(1px);
+  box-shadow: 0 2px 10px rgba(255, 0, 128, 0.3);
+}
+
+/* Als de pagina naar donker fade't, worden standaard knoppen vanzelf roze */
+body[data-theme="dark"] .tk-btn:not(.tk-btn-pink) {
+  background-color: var(--color-tk-pink);
+  border-color: var(--color-tk-pink);
+  color: #ffffff;
+}
+
+body[data-theme="dark"] .tk-btn:not(.tk-btn-pink):hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--color-tk-dark);
+}
+
+.tk-btn-pink {
+  background-color: var(--color-tk-pink);
+  border-color: var(--color-tk-pink);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(255, 0, 128, 0.2);
+}
+
+.tk-btn-pink:hover {
+  background-color: var(--color-tk-dark);
+  border-color: rgba(255, 255, 255, 0.8);
+  color: #F6F6F6;
 }

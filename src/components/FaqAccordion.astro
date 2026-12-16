@@ -1,0 +1,48 @@
+---
+interface Props {
+    titel: string;
+    faqs: any[];
+}
+const { titel, faqs = [] } = Astro.props;
+---
+
+<section class="tk-container tk-section">
+    <div class="grid lg:grid-cols-12">
+        <div class="lg:col-span-10 lg:col-start-2">
+            <h2 class="tk-heading-diamond tk-theme-adapt">{titel}</h2>
+        </div>
+    </div>
+
+    <div class="mt-14 grid lg:grid-cols-12">
+        <div class="space-y-5 lg:col-span-8 lg:col-start-3">
+            {faqs.map((faq) => {
+                const velden = faq.faqFields;
+                const tags = velden?.dezeVraagGaatOver || [];
+
+                return (
+                    <details class="group relative ml-9 rounded-lg border border-tk-dark bg-white">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 text-[1.1rem] font-normal text-tk-dark">
+                            <span class="pointer-events-none absolute top-2 -left-9 font-mono text-[32px] font-light leading-none text-tk-muted transition-transform duration-300 group-open:rotate-45">
+                                +
+                            </span>
+                            <span>{velden?.deVraag}</span>
+
+                            <div class="hidden shrink-0 gap-2 sm:flex">
+                                {tags.map((tag: string) => (
+                                    <span class="rounded bg-tk-lavender/60 px-3.5 py-1.5 text-[14px] font-light leading-none text-tk-dark backdrop-blur-xs">
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        </summary>
+
+                        <div
+                            class="border-t border-tk-dark/25 px-7 py-5 font-light leading-relaxed text-tk-dark"
+                            set:html={velden?.hetAntwoord}
+                        />
+                    </details>
+                );
+            })}
+        </div>
+    </div>
+</section>

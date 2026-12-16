@@ -1,0 +1,314 @@
+---
+interface Props {
+    videoRaw?: string | null;
+    ivoryRaw?: string | null;
+    posterUrl?: string | null;
+    alt?: string;
+    href?: string;
+    logoUrl?: string | null;
+    priority?: boolean;
+}
+
+const {
+    videoRaw = "",
+    ivoryRaw = "",
+    posterUrl = "",
+    alt = "",
+    href = "",
+    logoUrl = "",
+    priority = false,
+} = Astro.props;
+
+// Haal schone URL uit een eventuele ACF oEmbed <iframe> string, of gebruik de ruwe URL
+function extractUrl(raw?: string | null): string {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+    if (srcMatch?.[1]) return srcMatch[1];
+    if (
+        trimmed.startsWith("http://") ||
+        trimmed.startsWith("https://") ||
+        trimmed.startsWith("//")
+    ) {
+        return trimmed;
+    }
+    return "";
+}
+
+// Grote Ivory (interactieve video) krijgt voorrang op Grote Video
+const rawMediaUrl = extractUrl(ivoryRaw) || extractUrl(videoRaw);
+
+// Detecteer provider en bouw de exacte embed-URL met autoplay & JS API support
+function buildEmbedInfo(url: string): { provider: string; embedUrl: string } {
+    if (!url) return { provider: "none", embedUrl: "" };
+
+    // 1. Vimeo (vangt ook unlisted hashes op zoals vimeo.com/123456/abcdef)
+    const vimeoMatch = url.match(
+        /vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/i,
+    );
+    if (vimeoMatch?.[1]) {
+        const id = vimeoMatch[1];
+        const urlObj = new URL(url.startsWith("//") ? `https:${url}` : url);
+        const hash = vimeoMatch[2] || urlObj.searchParams.get("h") || "";
+        const hashParam = hash ? `&h=${hash}` : "";
+        return {
+            provider: "vimeo",
+            embedUrl: `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1&title=0&byline=0&portrait=0&api=1${hashParam}`,
+        };
+    }
+
+    // 2. YouTube (watch?v=, youtu.be/, embed/, shorts/)
+    const ytMatch = url.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
+    );
+    if (ytMatch?.[1]) {
+        return {
+            provider: "youtube",
+            embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&playsinline=1`,
+        };
+    }
+
+    // 3. Bunny.net Stream (iframe.mediadelivery.net/embed/{lib}/{id} of /play/{lib}/{id})
+    const bunnyMatch = url.match(
+        /mediadelivery\.net\/(?:embed|play)\/(\d+)\/([a-zA-Z0-9-]+)/i,
+    );
+    if (bunnyMatch?.[1] && bunnyMatch?.[2]) {
+        return {
+            provider: "bunny",
+            embedUrl: `https://iframe.mediadelivery.net/embed/${bunnyMatch[1]}/${bunnyMatch[2]}?autoplay=true&loop=false&muted=false&preload=true&responsive=true`,
+        };
+    }
+
+    // 4. Ivory Studio of overige directe embed URL
+    const separator = url.includes("?") ? "&" : "?";
+    return {
+        provider: "custom",
+        embedUrl: `${url}${separator}autoplay=1`,
+    };
+}
+
+const { provider, embedUrl } = buildEmbedInfo(rawMediaUrl);
+const hasVideo = Boolean(embedUrl);
+---
+
+<div class="relative aspect-video w-full overflow-hidden bg-tk-dark">
+    {hasVideo ? (
+        <div
+            class="tk-video-facade group/video relative flex h-full w-full cursor-pointer items-center justify-center overflow-hidden"
+            data-embed-url={embedUrl}
+            data-provider={provider}
+        >
+            {posterUrl && (
+                <img
+                    src={posterUrl}
+                    alt={alt || "Start video"}
+                    class="tk-facade-poster absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300"
+                    loading={priority ? "eager" : "lazy"}
+                    fetchpriority={priority ? "high" : "auto"}
+                />
+            )}
+
+            <!-- Roze Play Knop met Glassmorphism Hover -->
+            <button
+                type="button"
+                aria-label={`Speel video: ${alt}`}
+                class="tk-play-btn relative z-20 flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-tk-pink bg-tk-pink text-white shadow-lg transition-all duration-300 group-hover/video:scale-110 group-hover/video:border-white/40 group-hover/video:bg-white/20 group-hover/video:backdrop-blur-xs"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="ml-1 h-7 w-7"
+                >
+                    <path
+                        fill-rule="evenodd"
+                        d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653Z"
+                        clip-rule="evenodd"
+                    />
+                </svg>
+            </button>
+
+            {logoUrl && (
+                <div class="tk-logo-overlay pointer-events-none absolute bottom-6 left-6 z-20 w-36 transition-opacity duration-300 md:bottom-8 md:left-8 md:w-44">
+                    <img
+                        src={logoUrl}
+                        alt=""
+                        class="h-auto w-full drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+                        loading="lazy"
+                    />
+                </div>
+            )}
+        </div>
+    ) : href ? (
+        <a
+            href={href}
+            class="group/img relative block h-full w-full overflow-hidden"
+        >
+            {posterUrl && (
+                <img
+                    src={posterUrl}
+                    alt={alt}
+                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover/img:scale-105"
+                    loading={priority ? "eager" : "lazy"}
+                    fetchpriority={priority ? "high" : "auto"}
+                />
+            )}
+            {logoUrl && (
+                <div class="pointer-events-none absolute bottom-6 left-6 z-10 w-36 md:bottom-8 md:left-8 md:w-44">
+                    <img
+                        src={logoUrl}
+                        alt=""
+                        class="h-auto w-full drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+                        loading="lazy"
+                    />
+                </div>
+            )}
+        </a>
+    ) : (
+        posterUrl && (
+            <img
+                src={posterUrl}
+                alt={alt}
+                class="h-full w-full object-cover object-top"
+                loading={priority ? "eager" : "lazy"}
+                fetchpriority={priority ? "high" : "auto"}
+            />
+        )
+    )}
+</div>
+
+<script>
+    // Centrale Video Manager: zorgt dat er ALTIJD maar 1 video tegelijk speelt op de hele pagina
+    function pauseFacade(facade: HTMLElement) {
+        const iframe = facade.querySelector("iframe");
+        if (!iframe) return;
+
+        const provider = facade.dataset.provider;
+
+        if (provider === "vimeo" && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+                JSON.stringify({ method: "pause" }),
+                "*",
+            );
+        } else if (provider === "youtube" && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+                JSON.stringify({
+                    event: "command",
+                    func: "pauseVideo",
+                    args: [],
+                }),
+                "*",
+            );
+        } else if (provider === "bunny" && iframe.contentWindow) {
+            // Bunny.net Player.js protocol + fallback unload voor 100% zekerheid dat audio stopt
+            iframe.contentWindow.postMessage(
+                JSON.stringify({ context: "player.js", method: "pause" }),
+                "*",
+            );
+            resetFacade(facade);
+        } else {
+            // Voor Ivory of custom embeds zonder postMessage API: herstel de nette poster
+            resetFacade(facade);
+        }
+    }
+
+    function resetFacade(facade: HTMLElement) {
+        const iframe = facade.querySelector("iframe");
+        if (iframe) iframe.remove();
+        facade.dataset.loaded = "false";
+        facade
+            .querySelector(".tk-play-btn")
+            ?.classList.remove("opacity-0", "pointer-events-none");
+        facade.querySelector(".tk-logo-overlay")?.classList.remove("opacity-0");
+    }
+
+    function pauseAllExcept(activeFacade?: HTMLElement | null) {
+        document
+            .querySelectorAll<HTMLElement>(
+                '.tk-video-facade[data-loaded="true"]',
+            )
+            .forEach((el) => {
+                if (el !== activeFacade) {
+                    pauseFacade(el);
+                }
+            });
+    }
+
+    // Luister op kliks op elke VideoFacade
+    document.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement;
+        const facade = target.closest<HTMLElement>(".tk-video-facade");
+        if (!facade || facade.dataset.loaded === "true") return;
+
+        const embedUrl = facade.dataset.embedUrl;
+        if (!embedUrl) return;
+
+        // 1. Stop alle andere spelende video's op de pagina
+        pauseAllExcept(facade);
+
+        // 2. Geef seintje aan bijv. HeroCarousel om autoplay te pauzeren
+        window.dispatchEvent(
+            new CustomEvent("tk:video-play", { detail: { facade } }),
+        );
+
+        // 3. Injecteer de iframe
+        const iframe = document.createElement("iframe");
+        iframe.src = embedUrl;
+        iframe.className =
+            "absolute inset-0 z-30 h-full w-full border-0 bg-black";
+        iframe.allow =
+            "autoplay; fullscreen; picture-in-picture; encrypted-media";
+        iframe.allowFullscreen = true;
+
+        facade.appendChild(iframe);
+        facade.dataset.loaded = "true";
+        facade
+            .querySelector(".tk-play-btn")
+            ?.classList.add("opacity-0", "pointer-events-none");
+        facade.querySelector(".tk-logo-overlay")?.classList.add("opacity-0");
+    });
+
+    // Als iemand op een REEDS geladen Vimeo/YouTube iframe weer op play drukt, pauzeer de rest
+    window.addEventListener("message", (event) => {
+        if (typeof event.data !== "string") return;
+        try {
+            const data = JSON.parse(event.data);
+            const isVimeoPlay = data.event === "play";
+            const isYouTubePlay =
+                data.event === "infoDelivery" && data.info?.playerState === 1;
+            const isBunnyPlay =
+                data.context === "player.js" && data.event === "play";
+
+            if (isVimeoPlay || isYouTubePlay || isBunnyPlay) {
+                document
+                    .querySelectorAll<HTMLElement>(
+                        '.tk-video-facade[data-loaded="true"]',
+                    )
+                    .forEach((facade) => {
+                        const iframe = facade.querySelector("iframe");
+                        if (iframe && iframe.contentWindow === event.source) {
+                            pauseAllExcept(facade);
+                            window.dispatchEvent(
+                                new CustomEvent("tk:video-play", {
+                                    detail: { facade },
+                                }),
+                            );
+                        }
+                    });
+            }
+        } catch {
+            // Negeer niet-JSON messages van andere scripts
+        }
+    });
+
+    // Luister naar externe pauze-verzoeken (bijv. als HeroCarousel naar een andere slide wisselt)
+    window.addEventListener("tk:pause-videos-in", ((e: CustomEvent) => {
+        const container = e.detail?.container as HTMLElement | undefined;
+        if (!container) return;
+        container
+            .querySelectorAll<HTMLElement>(
+                '.tk-video-facade[data-loaded="true"]',
+            )
+            .forEach((facade) => pauseFacade(facade));
+    }) as EventListener);
+</script>

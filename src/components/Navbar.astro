@@ -1,0 +1,79 @@
+---
+const navLinks = [
+    { label: "Discoverysessie", href: "/discoverysessie/" },
+    { label: "Concept", href: "/concept/" },
+    { label: "Retainer", href: "/retainer/" },
+    { label: "Klantcases", href: "/klantcases/" },
+    { label: "Blogs", href: "/onze-verhalen/" },
+];
+---
+
+<header class="sticky top-0 z-50 bg-tk-bg/90 backdrop-blur-md border-b border-black/5">
+    <div class="mx-auto flex tk-container items-center justify-between py-5">
+        <!-- Logo (vervang straks door <img src="/logo.svg" ... /> als je de SVG in public/ zet) -->
+        <a
+            href="/"
+            class="font-heading text-2xl font-bold tracking-tight text-tk-dark"
+        >
+            tweekoppig
+        </a>
+
+        <!-- Desktop Navigatie -->
+        <nav class="hidden items-center gap-8 md:flex">
+            {navLinks.map((link) => (
+                <a
+                    href={link.href}
+                    class="text-sm font-medium text-tk-dark transition-colors hover:text-tk-pink"
+                >
+                    {link.label}
+                </a>
+            ))}
+            <a
+                href="#kennismaking"
+                class="rounded-md bg-tk-dark px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-tk-pink"
+            >
+                Plan een kennismaking
+            </a>
+        </nav>
+
+        <!-- Mobiele menu knop -->
+        <button
+            id="mobile-menu-btn"
+            class="flex flex-col gap-1.5 p-2 md:hidden"
+            aria-label="Open menu"
+        >
+            <span class="h-0.5 w-6 bg-tk-dark"></span>
+            <span class="h-0.5 w-6 bg-tk-dark"></span>
+            <span class="h-0.5 w-6 bg-tk-dark"></span>
+        </button>
+    </div>
+
+    <!-- Mobiel menu -->
+    <div
+        id="mobile-menu"
+        class="hidden border-t border-black/5 bg-tk-bg px-6 py-6 md:hidden"
+    >
+        <div class="flex flex-col gap-4">
+            {navLinks.map((link) => (
+                <a
+                    href={link.href}
+                    class="text-base font-medium text-tk-dark hover:text-tk-pink"
+                >
+                    {link.label}
+                </a>
+            ))}
+            <a
+                href="#kennismaking"
+                class="mt-2 inline-block rounded-md bg-tk-dark px-5 py-3 text-center text-sm font-medium text-white hover:bg-tk-pink"
+            >
+                Plan een kennismaking
+            </a>
+        </div>
+    </div>
+</header>
+
+<script>
+    const btn = document.getElementById("mobile-menu-btn");
+    const menu = document.getElementById("mobile-menu");
+    btn?.addEventListener("click", () => menu?.classList.toggle("hidden"));
+</script>
