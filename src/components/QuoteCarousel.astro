@@ -1,0 +1,145 @@
+---
+interface QuoteItem {
+    quote: string;
+    author?: string;
+    slug?: string;
+}
+
+interface Props {
+    quotes: QuoteItem[];
+}
+
+const { quotes = [] } = Astro.props;
+---
+
+{quotes.length > 0 && (
+    <section
+        data-bg="white"
+        class="w-full py-14 lg:py-20"
+        id="tk-quote-carousel"
+    >
+        <div class="tk-container">
+            <div
+                id="tk-quote-box"
+                class="mx-auto max-w-[1280px] cursor-pointer px-8 text-center md:px-16"
+            >
+                <div
+                    id="tk-quote-track"
+                    class="relative transition-[height] duration-500 ease-out"
+                >
+                    {quotes.map((item, idx) => (
+                        <div
+                            class={`tk-quote-slide w-full transition-opacity duration-700 ease-in-out ${
+                                idx === 0
+                                    ? "relative z-10 opacity-100 pointer-events-auto"
+                                    : "absolute inset-x-0 top-0 z-0 opacity-0 pointer-events-none"
+                            }`}
+                            aria-hidden={idx !== 0}
+                        >
+                            <div class="py-6">
+                                <h2 class="tk-heading-quotes text-balance text-tk-dark">
+                                    {item.quote}
+                                </h2>
+
+                                {item.author && (
+                                    <p class="mt-6 text-base font-normal text-tk-muted lg:text-lg">
+                                        - {item.author} -
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    </section>
+)}
+
+<script>
+    const quoteBox = document.getElementById("tk-quote-box");
+    const track = document.getElementById("tk-quote-track");
+
+    if (track) {
+        const slides = Array.from(
+            track.querySelectorAll<HTMLElement>(".tk-quote-slide"),
+        );
+
+        function syncTrackHeight(activeSlide: HTMLElement) {
+            if (!track) return;
+            track.style.height = `${activeSlide.offsetHeight}px`;
+        }
+
+        if (slides.length === 1) {
+            syncTrackHeight(slides[0]);
+        } else if (slides.length > 1) {
+            // Schud alle aanwezige quotes willekeurig door elkaar
+            const order = slides.map((_, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+
+            let pointer = 0;
+            let timer: ReturnType<typeof setInterval> | null = null;
+
+            // Zet alle slides op absolute positionering zodat we hoogte soepel kunnen animeren
+            slides.forEach((s) => {
+                s.classList.remove("relative");
+                s.classList.add("absolute", "inset-x-0", "top-0");
+            });
+
+            function renderActiveQuote() {
+                const activeSlideIndex = order[pointer];
+                const activeEl = slides[activeSlideIndex];
+
+                if (activeEl) {
+                    syncTrackHeight(activeEl);
+                }
+
+                slides.forEach((slide, idx) => {
+                    const isActive = idx === activeSlideIndex;
+                    slide.classList.toggle("z-10", isActive);
+                    slide.classList.toggle("opacity-100", isActive);
+                    slide.classList.toggle("pointer-events-auto", isActive);
+
+                    slide.classList.toggle("z-0", !isActive);
+                    slide.classList.toggle("opacity-0", !isActive);
+                    slide.classList.toggle("pointer-events-none", !isActive);
+                    slide.setAttribute("aria-hidden", String(!isActive));
+                });
+            }
+
+            function nextQuote() {
+                pointer = (pointer + 1) % order.length;
+                renderActiveQuote();
+            }
+
+            function startTimer() {
+                stopTimer();
+                timer = setInterval(nextQuote, 5000);
+            }
+
+            function stopTimer() {
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+            }
+
+            renderActiveQuote();
+            startTimer();
+
+            // Herbereken hoogte netjes als het browservenster van breedte verandert
+            window.addEventListener("resize", () => {
+                const activeEl = slides[order[pointer]];
+                if (activeEl) syncTrackHeight(activeEl);
+            });
+
+            // Klik op de quote om direct naar de volgende random quote te gaan
+            quoteBox?.addEventListener("click", () => {
+                nextQuote();
+                startTimer();
+            });
+        }
+    }
+</script>

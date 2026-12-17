@@ -6,32 +6,48 @@ const navLinks = [
     { label: "Klantcases", href: "/klantcases/" },
     { label: "Blogs", href: "/onze-verhalen/" },
 ];
+
+const currentPath = Astro.url.pathname;
+
+function isLinkActive(href: string) {
+    if (href === "/") return currentPath === "/";
+    return currentPath === href || currentPath.startsWith(href);
+}
 ---
 
-<header class="sticky top-0 z-50 bg-tk-bg/90 backdrop-blur-md border-b border-black/5">
-    <div class="mx-auto flex tk-container items-center justify-between py-5">
-        <!-- Logo (vervang straks door <img src="/logo.svg" ... /> als je de SVG in public/ zet) -->
-        <a
-            href="/"
-            class="font-heading text-2xl font-bold tracking-tight text-tk-dark"
-        >
-            tweekoppig
+<header
+    id="site-header"
+    class="sticky top-0 z-50 bg-tk-bg/95 backdrop-blur-md transition-transform duration-400 ease-in-out"
+>
+    <div class="tk-container flex min-h-[84px] items-center justify-between lg:min-h-[124px]">
+        <!-- Echt Tweekoppig SVG Logo -->
+        <a href="/" class="inline-block shrink-0">
+            <img
+                src="https://tweekoppig.nl/wp-content/uploads/2026/01/Logo_Bold_V2.svg"
+                alt="Tweekoppig — De boutique voor strategische concepten"
+                width="230"
+                height="34"
+                class="h-auto w-[150px] lg:w-[230px]"
+            />
         </a>
 
-        <!-- Desktop Navigatie -->
-        <nav class="hidden items-center gap-8 md:flex">
-            {navLinks.map((link) => (
-                <a
-                    href={link.href}
-                    class="text-sm font-medium text-tk-dark transition-colors hover:text-tk-pink"
-                >
-                    {link.label}
-                </a>
-            ))}
-            <a
-                href="#kennismaking"
-                class="rounded-md bg-tk-dark px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-tk-pink"
-            >
+        <!-- Desktop Navigatie in Syne Regular -->
+        <nav class="hidden items-center gap-8 lg:flex">
+            {navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                    <a
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        class={`font-heading text-[1.05rem] font-normal transition-colors hover:text-tk-pink ${
+                            active ? "text-tk-pink" : "text-tk-dark"
+                        }`}
+                    >
+                        {link.label}
+                    </a>
+                );
+            })}
+            <a href="/#kennismaking" class="tk-btn">
                 Plan een kennismaking
             </a>
         </nav>
@@ -39,33 +55,37 @@ const navLinks = [
         <!-- Mobiele menu knop -->
         <button
             id="mobile-menu-btn"
-            class="flex flex-col gap-1.5 p-2 md:hidden"
+            class="flex cursor-pointer flex-col gap-1.5 p-2 text-tk-dark lg:hidden"
             aria-label="Open menu"
+            aria-expanded="false"
         >
-            <span class="h-0.5 w-6 bg-tk-dark"></span>
-            <span class="h-0.5 w-6 bg-tk-dark"></span>
-            <span class="h-0.5 w-6 bg-tk-dark"></span>
+            <span class="h-0.5 w-6 bg-current"></span>
+            <span class="h-0.5 w-6 bg-current"></span>
+            <span class="h-0.5 w-6 bg-current"></span>
         </button>
     </div>
 
     <!-- Mobiel menu -->
     <div
         id="mobile-menu"
-        class="hidden border-t border-black/5 bg-tk-bg px-6 py-6 md:hidden"
+        class="hidden border-t border-black/10 bg-tk-bg px-6 py-8 lg:hidden"
     >
-        <div class="flex flex-col gap-4">
-            {navLinks.map((link) => (
-                <a
-                    href={link.href}
-                    class="text-base font-medium text-tk-dark hover:text-tk-pink"
-                >
-                    {link.label}
-                </a>
-            ))}
-            <a
-                href="#kennismaking"
-                class="mt-2 inline-block rounded-md bg-tk-dark px-5 py-3 text-center text-sm font-medium text-white hover:bg-tk-pink"
-            >
+        <div class="flex flex-col items-end gap-5 text-right">
+            {navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                    <a
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        class={`w-full border-b border-tk-dark/15 pb-3 font-heading text-xl font-normal transition-colors hover:text-tk-pink ${
+                            active ? "text-tk-pink" : "text-tk-dark"
+                        }`}
+                    >
+                        {link.label}
+                    </a>
+                );
+            })}
+            <a href="/#kennismaking" class="mt-2 tk-btn">
                 Plan een kennismaking
             </a>
         </div>
@@ -75,5 +95,29 @@ const navLinks = [
 <script>
     const btn = document.getElementById("mobile-menu-btn");
     const menu = document.getElementById("mobile-menu");
-    btn?.addEventListener("click", () => menu?.classList.toggle("hidden"));
+    btn?.addEventListener("click", () => {
+        const isHidden = menu?.classList.toggle("hidden");
+        btn.setAttribute("aria-expanded", String(!isHidden));
+    });
+
+    // Smart sticky header op desktop: schuift weg bij omlaag scrollen, komt terug bij omhoog scrollen
+    const header = document.getElementById("site-header");
+    let lastScrollY = window.scrollY;
+
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (!header || window.innerWidth <= 1024) return;
+            const currentY = window.scrollY;
+            if (Math.abs(currentY - lastScrollY) <= 6) return;
+
+            if (currentY > lastScrollY && currentY > 130) {
+                header.classList.add("-translate-y-full");
+            } else {
+                header.classList.remove("-translate-y-full");
+            }
+            lastScrollY = currentY;
+        },
+        { passive: true },
+    );
 </script>

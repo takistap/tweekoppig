@@ -1,13 +1,18 @@
 ---
 interface Props {
-    titel: string;
-    intro: string;
-    tekst: string;
+    titel?: string;
+    intro?: string;
+    tekst?: string;
 }
-const { titel, intro, tekst } = Astro.props;
+
+const {
+    titel = "Plan jouw kennismaking",
+    intro = "In 30 minuten helder of wij een match zijn",
+    tekst = "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.",
+} = Astro.props;
 ---
 
-<section id="kennismaking" class="tk-container tk-section">
+<section id="kennismaking" data-bg="white" class="tk-container tk-section">
     <div class="grid lg:grid-cols-12">
         <div class="lg:col-span-6 lg:col-start-2">
             <h2 class="tk-theme-adapt">{titel}</h2>
@@ -16,8 +21,18 @@ const { titel, intro, tekst } = Astro.props;
 
     <div class="mt-12 grid items-start gap-12 lg:grid-cols-12">
         <div class="lg:col-span-4 lg:col-start-2">
-            <h6 class="text-tk-muted">{intro}</h6>
-            <p class="mt-4 opacity-85 tk-theme-adapt">{tekst}</p>
+            {intro && <h6 class="text-tk-muted">{intro}</h6>}
+            {tekst && <p class="mt-4 opacity-85 tk-theme-adapt">{tekst}</p>}
+            <p class="mt-4 text-sm opacity-80 tk-theme-adapt">
+                Geen passend moment gevonden? Neem dan{" "}
+                <a
+                    href="/contact/"
+                    class="underline transition-colors hover:text-tk-pink"
+                >
+                    contact
+                </a>{" "}
+                met ons op.
+            </p>
         </div>
 
         <form

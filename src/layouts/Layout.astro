@@ -1,28 +1,99 @@
 ---
 import "../styles/global.css";
-import "@fontsource-variable/syne";
-import "@fontsource-variable/host-grotesk";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 
 interface Props {
     title?: string;
+    description?: string;
 }
 
-const { title = "Tweekoppig" } = Astro.props;
+const {
+    title = "Tweekoppig — Jouw verhaal wordt ons verhaal",
+    description = "Wij helpen ondernemers en marketingmanagers naar succes. Met een merk dat klopt en een verhaal dat blijft hangen.",
+} = Astro.props;
 ---
 
+<!doctype html>
 <html lang="nl">
     <head>
         <meta charset="utf-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta name="viewport" content="width=device-width" />
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="https://tweekoppig.nl/wp-content/uploads/2026/01/Tweekopig.svg"
+        />
+        <link rel="preconnect" href="https://player.vimeo.com" crossorigin />
+        <link
+            rel="preconnect"
+            href="https://www.youtube-nocookie.com"
+            crossorigin
+        />
+        <link
+            rel="preconnect"
+            href="https://iframe.mediadelivery.net"
+            crossorigin
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
+        <meta name="description" content={description} />
     </head>
-    <body class="bg-tk-bg text-tk-dark antialiased selection:bg-tk-pink selection:text-white">
+    <body class="antialiased selection:bg-tk-pink selection:text-white">
         <Navbar />
         <slot />
         <Footer />
+
+        <script>
+            // 1. Staggered reveal voor .reveal-item elementen op alle pagina's
+            const revealObserver = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.remove(
+                                "opacity-0",
+                                "translate-y-6",
+                            );
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.15 },
+            );
+            document
+                .querySelectorAll(".reveal-item")
+                .forEach((el) => revealObserver.observe(el));
+
+            // 2. Globale Viewport achtergrond-switcher (dark, lavender, white)
+            const themedSections =
+                document.querySelectorAll<HTMLElement>("[data-bg]");
+            const activeThemes = new Set<HTMLElement>();
+
+            const bgObserver = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        const el = entry.target as HTMLElement;
+                        if (entry.isIntersecting) {
+                            activeThemes.add(el);
+                        } else {
+                            activeThemes.delete(el);
+                        }
+                    });
+
+                    const current = Array.from(activeThemes).pop();
+                    if (current?.dataset.bg) {
+                        document.body.dataset.theme = current.dataset.bg;
+                    } else {
+                        delete document.body.dataset.theme;
+                    }
+                },
+                {
+                    rootMargin: "-32% 0px -32% 0px",
+                    threshold: 0,
+                },
+            );
+
+            themedSections.forEach((section) => bgObserver.observe(section));
+        </script>
     </body>
 </html>

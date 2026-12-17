@@ -6,7 +6,7 @@ interface Props {
 const { titel, faqs = [] } = Astro.props;
 ---
 
-<section class="tk-container tk-section">
+<section data-bg="white" class="tk-container tk-section">
     <div class="grid lg:grid-cols-12">
         <div class="lg:col-span-10 lg:col-start-2">
             <h2 class="tk-heading-diamond tk-theme-adapt">{titel}</h2>
@@ -17,7 +17,9 @@ const { titel, faqs = [] } = Astro.props;
         <div class="space-y-5 lg:col-span-8 lg:col-start-3">
             {faqs.map((faq) => {
                 const velden = faq.faqFields;
-                const tags = velden?.dezeVraagGaatOver || [];
+                const tags = (velden?.dezeVraagGaatOver || []).filter(
+                    (t: string) => t !== "Algemeen",
+                );
 
                 return (
                     <details class="group relative ml-9 rounded-lg border border-tk-dark bg-white">
@@ -27,13 +29,15 @@ const { titel, faqs = [] } = Astro.props;
                             </span>
                             <span>{velden?.deVraag}</span>
 
-                            <div class="hidden shrink-0 gap-2 sm:flex">
-                                {tags.map((tag: string) => (
-                                    <span class="rounded bg-tk-lavender/60 px-3.5 py-1.5 text-[14px] font-light leading-none text-tk-dark backdrop-blur-xs">
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
+                            {tags.length > 0 && (
+                                <div class="hidden shrink-0 gap-2 sm:flex">
+                                    {tags.map((tag: string) => (
+                                        <span class="rounded bg-tk-lavender/60 px-3.5 py-1.5 text-[14px] font-light leading-none text-tk-dark backdrop-blur-xs">
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
                         </summary>
 
                         <div

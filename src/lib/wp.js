@@ -1,6 +1,17 @@
 const WP_GRAPHQL_URL = import.meta.env.WP_GRAPHQL_URL || 'https://tweekoppig.nl/graphql';
 
+// In-memory cache zodat dev-reloads en meerdere pagina's niet telkens 5s op WordPress wachten
+const queryCache = new Map();
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minuten
+
 export async function fetchWP(query, variables = {}) {
+  const cacheKey = JSON.stringify({ query, variables });
+  const cached = queryCache.get(cacheKey);
+
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   const response = await fetch(WP_GRAPHQL_URL, {
     method: 'POST',
     headers: {
@@ -16,6 +27,7 @@ export async function fetchWP(query, variables = {}) {
     throw new Error('Kon data niet ophalen uit WordPress');
   }
 
+  queryCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
   return json.data;
 }
 
@@ -24,15 +36,17 @@ const KLANTCASE_CARD_FIELDS = `
   slug
   featuredImage {
     node {
-      sourceUrl
+      sourceUrl(size: LARGE)
       altText
     }
   }
   klantcaseFields {
     opdrachtgever
+    opdrachtgeverMedewerker
+    quote
     opdrachtgeverLogo {
       node {
-        sourceUrl
+        sourceUrl(size: MEDIUM)
       }
     }
     uitgelicht
@@ -42,38 +56,21 @@ const KLANTCASE_CARD_FIELDS = `
     groteIvory
     videostill {
       node {
-        sourceUrl
+        sourceUrl(size: LARGE)
       }
     }
     groteFoto {
       node {
-        sourceUrl
+        sourceUrl(size: LARGE)
       }
     }
   }
 `;
 
-export async function getKlantcases(aantal = 6) {
-  const data = await fetchWP(
-    `
-    query GetKlantcases($first: Int!) {
-      klantcases(first: $first, where: { orderby: { field: DATE, order: DESC } }) {
-        nodes {
-          ${KLANTCASE_CARD_FIELDS}
-        }
-      }
-    }
-  `,
-    { first: aantal }
-  );
-
-  return data?.klantcases?.nodes || [];
-}
-
-export async function getUitgelichteKlantcases() {
+export async function getAlleKlantcases() {
   const data = await fetchWP(`
-    query GetUitgelichteKlantcases {
-      klantcases(first: 30, where: { orderby: { field: DATE, order: DESC } }) {
+    query GetAlleKlantcases {
+      klantcases(first: 100, where: { orderby: { field: DATE, order: DESC } }) {
         nodes {
           ${KLANTCASE_CARD_FIELDS}
         }
@@ -81,8 +78,43 @@ export async function getUitgelichteKlantcases() {
     }
   `);
 
-  const nodes = data?.klantcases?.nodes || [];
-  return nodes.filter((item) => Boolean(item.klantcaseFields?.uitgelicht));
+  return data?.klantcases?.nodes || [];
+}
+
+export async function getKlantcases(aantal = 6) {
+  const alle = await getAlleKlantcases();
+  return alle.slice(0, aantal);
+}
+
+export async function getUitgelichteKlantcases() {
+  const alle = await getAlleKlantcases();
+  return alle.filter((item) => Boolean(item.klantcaseFields?.uitgelicht));
+}
+
+export async function getAlleKlantquotes(existingCases = null) {
+  const cases = existingCases || (await getAlleKlantcases());
+  const seen = new Set();
+  const quotes = [];
+
+  for (const item of cases) {
+    const fields = item.klantcaseFields || {};
+    const quoteText = (fields.quote || '').trim();
+    if (!quoteText || seen.has(quoteText)) continue;
+
+    const rawClient = fields.opdrachtgever;
+    const clientName = Array.isArray(rawClient) ? rawClient[0] : rawClient;
+    const medewerker = (fields.opdrachtgeverMedewerker || '').trim();
+
+    seen.add(quoteText);
+    quotes.push({
+      quote: quoteText,
+      author: medewerker || clientName || '',
+      slug: item.slug,
+      caseTitle: item.title,
+    });
+  }
+
+  return quotes;
 }
 
 export async function getFaqsVoorPagina(paginaUri = '/') {
@@ -129,5 +161,156 @@ export async function getFaqsVoorPagina(paginaUri = '/') {
   } catch (e) {
     console.warn('FAQ query fout:', e.message);
     return [];
+  }
+}
+
+export async function getBlogPosts(aantal = 100) {
+  try {
+    const data = await fetchWP(
+      `
+      query GetBlogPosts($first: Int!) {
+        posts(first: $first, where: { orderby: { field: DATE, order: DESC } }) {
+          nodes {
+            title
+            slug
+            excerpt
+            date
+            featuredImage {
+              node {
+                sourceUrl(size: MEDIUM_LARGE)
+                altText
+              }
+            }
+          }
+        }
+      }
+    `,
+      { first: aantal }
+    );
+
+    return data?.posts?.nodes || [];
+  } catch (e) {
+    console.warn('Blog posts query fout:', e.message);
+    return [];
+  }
+}
+
+export async function getBlogPostBySlug(slug) {
+  try {
+    const data = await fetchWP(
+      `
+      query GetBlogPostBySlug($slug: ID!) {
+        post(id: $slug, idType: SLUG) {
+          title
+          slug
+          excerpt
+          content
+          date
+          author {
+            node {
+              name
+            }
+          }
+          featuredImage {
+            node {
+              sourceUrl(size: LARGE)
+              altText
+            }
+          }
+        }
+      }
+    `,
+      { slug }
+    );
+
+    return data?.post || null;
+  } catch (e) {
+    console.warn('Single blog post query fout:', e.message);
+    return null;
+  }
+}
+
+export async function getKlantcaseBySlug(slug) {
+  try {
+    const data = await fetchWP(
+      `
+      query GetKlantcaseBySlug($slug: ID!) {
+        klantcase(id: $slug, idType: SLUG) {
+          title
+          slug
+          featuredImage {
+            node {
+              sourceUrl(size: LARGE)
+              altText
+            }
+          }
+          klantcaseFields {
+            opdrachtgever
+            opdrachtgeverMedewerker
+            opdrachtgeverLogo {
+              node {
+                sourceUrl
+              }
+            }
+            groteIvory
+            groteFoto {
+              node {
+                sourceUrl(size: LARGE)
+                altText
+              }
+            }
+            groteVideo
+            videostill {
+              node {
+                sourceUrl(size: LARGE)
+                altText
+              }
+            }
+            uspIcons
+            project
+            projectUitleg
+            oplossing
+            team2k
+            teamOpdrachtgever
+            beeld1 {
+              node {
+                sourceUrl(size: LARGE)
+                altText
+              }
+            }
+            beeld2 {
+              node {
+                sourceUrl(size: LARGE)
+                altText
+              }
+            }
+            beeld3 {
+              node {
+                sourceUrl(size: LARGE)
+                altText
+              }
+            }
+            quote
+            aanpakStappen {
+              stap1 { stap1Titel stap1Uitleg }
+              stap2 { stap2Titel stap2Uitleg }
+              stap3 { stap3Titel stap3Uitleg }
+              stap4 { stap4Titel stap4Uitleg }
+              stap5 { stap5Titel stap5Uitleg }
+              stap6 { stap6Titel stap6Uitleg }
+              stap7 { stap7Titel stap7Uitleg }
+              stap8 { stap8Titel stap8Uitleg }
+            }
+          }
+        }
+      }
+    `,
+      { slug }
+    );
+
+    return data?.klantcase || null;
+  } catch (e) {
+    console.warn('Single klantcase query fout:', e.message);
+    return null;
   }
 }

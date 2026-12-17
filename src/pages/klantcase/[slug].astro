@@ -1,0 +1,402 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import VideoFacade from "../../components/VideoFacade.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import KlantcaseCard from "../../components/KlantcaseCard.astro";
+import { getAlleKlantcases, getKlantcaseBySlug } from "../../lib/wp.js";
+
+export async function getStaticPaths() {
+    const cases = await getAlleKlantcases();
+    return cases.map((item) => ({
+        params: { slug: item.slug },
+    }));
+}
+
+const { slug } = Astro.params;
+const [klantcase, alleCases] = await Promise.all([
+    getKlantcaseBySlug(slug),
+    getAlleKlantcases(),
+]);
+
+if (!klantcase) {
+    return Astro.redirect("/klantcases/");
+}
+
+const fields = klantcase.klantcaseFields || {};
+
+function normalizeClient(raw: unknown): string {
+    const val = Array.isArray(raw) ? raw[0] : raw;
+    return typeof val === "string" ? val.trim() : "";
+}
+
+const currentClient = normalizeClient(fields.opdrachtgever);
+const currentClientLower = currentClient.toLowerCase();
+
+// 2 willekeurige andere klantcases (oud of nieuw), exclusief huidige case en huidige opdrachtgever,
+// én onderling van verschillende opdrachtgevers
+const andereCases = alleCases.filter((item) => {
+    if (!item || item.slug === slug) return false;
+    const itemClient = normalizeClient(
+        item.klantcaseFields?.opdrachtgever,
+    ).toLowerCase();
+    if (currentClientLower && itemClient && itemClient === currentClientLower)
+        return false;
+    return true;
+});
+
+const shuffled = [...andereCases];
+for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+}
+
+const gerelateerdeCases: any[] = [];
+const gebruikteOpdrachtgevers = new Set<string>();
+
+for (const candidate of shuffled) {
+    const clientKey = normalizeClient(
+        candidate.klantcaseFields?.opdrachtgever,
+    ).toLowerCase();
+    if (clientKey && gebruikteOpdrachtgevers.has(clientKey)) continue;
+    if (clientKey) gebruikteOpdrachtgevers.add(clientKey);
+    gerelateerdeCases.push(candidate);
+    if (gerelateerdeCases.length === 2) break;
+}
+
+if (gerelateerdeCases.length < 2) {
+    for (const candidate of shuffled) {
+        if (!gerelateerdeCases.includes(candidate)) {
+            gerelateerdeCases.push(candidate);
+            if (gerelateerdeCases.length === 2) break;
+        }
+    }
+}
+
+// Logo url (ondersteunt zowel directe URL-string als WPGraphQL media-node)
+const logoUrl =
+    typeof fields.opdrachtgeverLogo === "string"
+        ? fields.opdrachtgeverLogo
+        : fields.opdrachtgeverLogo?.node?.sourceUrl || "";
+
+// Grote foto / poster
+const groteFotoUrl =
+    fields.groteFoto?.node?.sourceUrl ||
+    fields.videostill?.node?.sourceUrl ||
+    klantcase.featuredImage?.node?.sourceUrl ||
+    "";
+
+const groteFotoAlt =
+    fields.groteFoto?.node?.altText ||
+    fields.videostill?.node?.altText ||
+    klantcase.featuredImage?.node?.altText ||
+    klantcase.title;
+
+// Media-keuze bovenaan: video -> ivory -> foto
+const heeftVideo = Boolean(fields.groteVideo);
+const ivoryEmbedHtml =
+    typeof fields.groteIvory === "string" &&
+    fields.groteIvory.trim().startsWith("<")
+        ? fields.groteIvory.trim()
+        : "";
+const ivoryUrl =
+    typeof fields.groteIvory === "string" && !ivoryEmbedHtml
+        ? fields.groteIvory.trim()
+        : "";
+
+// USP-lijst
+const usps = Array.isArray(fields.uspIcons)
+    ? fields.uspIcons.filter(Boolean)
+    : [];
+
+// Team 2K & Team Opdrachtgever
+const team2k: string[] = Array.isArray(fields.team2k)
+    ? fields.team2k.filter(Boolean)
+    : typeof fields.team2k === "string" && fields.team2k.trim()
+      ? fields.team2k
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+      : [];
+
+const teamOpdrachtgever: string[] = Array.isArray(fields.teamOpdrachtgever)
+    ? fields.teamOpdrachtgever.filter(Boolean)
+    : typeof fields.teamOpdrachtgever === "string" &&
+        fields.teamOpdrachtgever.trim()
+      ? fields.teamOpdrachtgever
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+      : [];
+
+// Aanpak stappen (stap_1 t/m stap_8 -> stap1Titel / stap1Uitleg)
+const stappenData = fields.aanpakStappen || {};
+const stappen = [1, 2, 3, 4, 5, 6, 7, 8]
+    .map((num) => {
+        const stapObj = stappenData[`stap${num}`] || {};
+        const titel = (stapObj[`stap${num}Titel`] || "").trim();
+        const uitleg = (stapObj[`stap${num}Uitleg`] || "").trim();
+        if (!titel && !uitleg) return null;
+        return {
+            nummer: String(num).padStart(2, "0"),
+            titel,
+            uitleg,
+        };
+    })
+    .filter(Boolean) as { nummer: string; titel: string; uitleg: string }[];
+
+// Beeld 1, 2 en 3 -> dynamisch grid van 1, 2 of 3 kolommen
+const galerijBeelden = [fields.beeld1, fields.beeld2, fields.beeld3]
+    .map((img) => {
+        const url = typeof img === "string" ? img : img?.node?.sourceUrl || "";
+        const alt = typeof img === "object" ? img?.node?.altText || "" : "";
+        return url ? { url, alt } : null;
+    })
+    .filter(Boolean) as { url: string; alt: string }[];
+
+const galerijGridClass =
+    galerijBeelden.length === 1
+        ? "grid-cols-1 max-w-[960px] mx-auto"
+        : galerijBeelden.length === 2
+          ? "grid-cols-1 md:grid-cols-2"
+          : "grid-cols-1 md:grid-cols-3";
+
+const projectKop = (fields.project || "").trim();
+const introTekst = (fields.projectUitleg || "").trim();
+const oplossingHtml = (fields.oplossing || "").trim();
+const quoteTekst = (fields.quote || "").trim();
+const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
+---
+
+<Layout title={`${klantcase.title} — Tweekoppig`}>
+    <main>
+        <!-- 1. Top 3-koloms intro: Kleinere H1 zonder diamantje + Logo | Uitleg | USP-lijst -->
+        <section class="tk-container pt-14 pb-12 lg:pt-20 lg:pb-16">
+            <div class="grid items-start gap-10 lg:grid-cols-12">
+                <div class="lg:col-span-4">
+                    <!-- :before:hidden haalt het diamantje op de detail-H1 weg zoals gewenst -->
+                    <h1 class="text-3xl leading-[1.08] text-tk-dark before:hidden lg:text-[2.75rem]">
+                        {klantcase.title}
+                    </h1>
+
+                    {logoUrl && (
+                        <div class="mt-8">
+                            <img
+                                src={logoUrl}
+                                alt={currentClient || klantcase.title}
+                                class="h-auto w-[150px] object-contain"
+                                loading="eager"
+                                fetchpriority="high"
+                            />
+                        </div>
+                    )}
+                </div>
+
+                <div class="lg:col-span-5">
+                    {introTekst && (
+                        <p class="text-base font-light leading-relaxed text-tk-dark/85 lg:text-lg">
+                            {introTekst}
+                        </p>
+                    )}
+                </div>
+
+                {usps.length > 0 && (
+                    <div class="lg:col-span-3">
+                        <ul class="tk-list-styled">
+                            {usps.map((usp: string) => (
+                                <li>{usp}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        </section>
+
+        <!-- 2. Grote media bovenaan: VideoFacade, Ivory embed of grote foto -->
+        {(heeftVideo || ivoryEmbedHtml || ivoryUrl || groteFotoUrl) && (
+            <section class="w-full px-6 pb-16 lg:px-[50px] lg:pb-24">
+                {heeftVideo ? (
+                    <VideoFacade
+                        provider="auto"
+                        mediaValue={fields.groteVideo}
+                        videoRaw={fields.groteVideo}
+                        posterUrl={groteFotoUrl}
+                        alt={groteFotoAlt}
+                        priority={true}
+                    />
+                ) : ivoryEmbedHtml ? (
+                    <div
+                        class="aspect-video w-full overflow-hidden bg-tk-dark"
+                        set:html={ivoryEmbedHtml}
+                    />
+                ) : ivoryUrl ? (
+                    <div class="aspect-video w-full overflow-hidden bg-tk-dark">
+                        <iframe
+                            src={ivoryUrl}
+                            title={klantcase.title}
+                            class="h-full w-full border-0"
+                            allow="autoplay; fullscreen; picture-in-picture"
+                            allowfullscreen
+                        />
+                    </div>
+                ) : (
+                    <div class="w-full overflow-hidden bg-black/5">
+                        <img
+                            src={groteFotoUrl}
+                            alt={groteFotoAlt}
+                            class="h-auto max-h-[78vh] w-full object-cover"
+                            loading="eager"
+                        />
+                    </div>
+                )}
+            </section>
+        )}
+
+        <!-- 3. Subtitel / Projectkop + Team Tweekoppig & Team Opdrachtgever -->
+        {(projectKop || team2k.length > 0 || teamOpdrachtgever.length > 0) && (
+            <section class="tk-container pb-16 lg:pb-20">
+                {projectKop && (
+                    <div class="max-w-[980px]">
+                        <h2 class="text-tk-dark">{projectKop}</h2>
+                    </div>
+                )}
+
+                {(team2k.length > 0 || teamOpdrachtgever.length > 0) && (
+                    <div class="mt-12 grid gap-10 md:grid-cols-2 lg:max-w-[980px]">
+                        {team2k.length > 0 && (
+                            <div>
+                                <h5 class="text-tk-dark">Team Tweekoppig</h5>
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    {team2k.map((lid: string) => (
+                                        <span class="rounded bg-black/[0.06] px-3 py-1 text-sm font-light text-tk-dark/80">
+                                            {lid}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {teamOpdrachtgever.length > 0 && (
+                            <div>
+                                <h5 class="text-tk-dark">
+                                    {currentClient
+                                        ? `Team ${currentClient}`
+                                        : "Team Opdrachtgever"}
+                                </h5>
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    {teamOpdrachtgever.map((lid: string) => (
+                                        <span class="rounded bg-black/[0.06] px-3 py-1 text-sm font-light text-tk-dark/80">
+                                            {lid}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </section>
+        )}
+
+        <!-- 4. Onze aanpak blok + Oplossingstekst + 1/2/3-koloms galerij + Quote -->
+        <section class="tk-container pb-16 lg:pb-24">
+            {stappen.length > 0 && (
+                <div class="bg-tk-dark px-8 py-10 text-white lg:px-14 lg:py-12">
+                    <div class="grid items-center gap-8 lg:grid-cols-12">
+                        <div class="lg:col-span-4">
+                            <h3 class="text-tk-pink">Onze aanpak</h3>
+                        </div>
+
+                        <div class="grid gap-8 sm:grid-cols-2 lg:col-span-8">
+                            {stappen.map((stap) => (
+                                <div class="flex items-start gap-4">
+                                    <span class="font-heading text-xl font-light text-white/45">
+                                        {stap.nummer}
+                                    </span>
+                                    <div>
+                                        {stap.titel && (
+                                            <h5 class="text-tk-pink">
+                                                {stap.titel}
+                                            </h5>
+                                        )}
+                                        {stap.uitleg && (
+                                            <p class="mt-1.5 text-sm font-light text-white/85 lg:text-base">
+                                                {stap.uitleg}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {oplossingHtml && (
+                <div
+                    class="tk-prose mx-auto mt-16 max-w-[820px]"
+                    set:html={oplossingHtml}
+                />
+            )}
+
+            {galerijBeelden.length > 0 && (
+                <div class={`mt-16 grid gap-6 lg:gap-8 ${galerijGridClass}`}>
+                    {galerijBeelden.map((img) => (
+                        <div class="overflow-hidden bg-black/5">
+                            <img
+                                src={img.url}
+                                alt={img.alt || klantcase.title}
+                                class="h-auto w-full object-cover"
+                                loading="lazy"
+                            />
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {quoteTekst && (
+                <div class="mx-auto mt-20 max-w-[960px] px-6 text-center md:px-14">
+                    <h2 class="tk-heading-quotes text-balance text-tk-dark">
+                        {quoteTekst}
+                    </h2>
+                    {quoteAuteur && (
+                        <p class="mt-6 text-base font-normal text-tk-muted lg:text-lg">
+                            {quoteAuteur}
+                        </p>
+                    )}
+                </div>
+            )}
+        </section>
+
+        <!-- 5. Contactformulier op witte achtergrond -->
+        <ContactForm
+            titel="Plan jouw kennismaking"
+            intro="In 30 minuten helder of wij een match zijn"
+            tekst="Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
+        />
+
+        <!-- 6. Meer werk zien? (Witte sectie boven footer met 2 willekeurige cases van verschillende opdrachtgevers) -->
+        {gerelateerdeCases.length > 0 && (
+            <section
+                data-bg="white"
+                class="w-full px-8 pt-16 pb-28 sm:px-12 lg:px-[72px] lg:pt-20 lg:pb-36"
+                id="meer-werk"
+            >
+                <div class="mb-14">
+                    <h2 class="text-tk-dark">Meer werk zien?</h2>
+                    <div class="mt-8">
+                        <a href="/klantcases/" class="tk-btn">
+                            Bekijk alle cases
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid items-start gap-x-12 gap-y-24 md:grid-cols-2 md:gap-x-16 xl:gap-x-20">
+                    {gerelateerdeCases.map((item, idx) => (
+                        <div class="tk-case-wrapper min-w-0">
+                            <KlantcaseCard item={item} priority={idx === 0} />
+                        </div>
+                    ))}
+                </div>
+            </section>
+        )}
+    </main>
+</Layout>

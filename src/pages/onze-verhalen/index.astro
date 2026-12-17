@@ -1,0 +1,246 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import { getBlogPosts } from "../../lib/wp.js";
+
+const posts = await getBlogPosts(100);
+
+function stripHtmlAndTrim(html?: string | null, maxWords = 20): string {
+    if (!html) return "";
+    const clean = html
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const words = clean.split(" ");
+    if (words.length <= maxWords) return clean;
+    return `${words.slice(0, maxWords).join(" ")}...`;
+}
+
+const POSTS_PER_PAGE = 9;
+const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+---
+
+<Layout
+    title="Blog & Marketing Tips: Strategie & Concept | Tweekoppig"
+    description="Laat je inspireren door onze blogs. We schrijven over dingen die ons inspireren, merkverhaal, marketing, trends in video en onderliggende strategie."
+>
+    <main>
+        <!-- 1. Header: "Onze verhalen" + introtekst met ruime marge onderaan -->
+        <section
+            class="tk-container pt-16 pb-24 lg:pt-24 lg:pb-32"
+            id="blogs-top"
+        >
+            <div class="grid items-start gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-4">
+                    <h1 class="max-w-[320px] text-tk-dark">Onze verhalen</h1>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <p class="text-[0.95rem] font-light leading-relaxed text-tk-dark/85 lg:text-base">
+                        Laat je inspireren door onze blogs. We schrijven over
+                        dingen die ons inspireren. Over het belang van een goed
+                        merkverhaal. Over marketing. Over trends in video. En
+                        het belang van een goede onderliggende strategie.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Full-width 3-koloms Blog Grid met 4:5 beelden, ruime gaps & rijen-lucht -->
+        <section
+            class="w-full px-8 pt-12 pb-28 sm:px-12 lg:px-[72px] lg:pt-16 lg:pb-36"
+            id="blogs-grid-section"
+        >
+            <div
+                id="tk-blog-grid"
+                class="grid gap-x-12 gap-y-28 md:grid-cols-2 md:gap-x-16 lg:grid-cols-3 lg:gap-y-32 xl:gap-x-20"
+                data-per-page={POSTS_PER_PAGE}
+            >
+                {posts.map((post, idx) => {
+                    const image = post.featuredImage?.node;
+                    const excerpt = stripHtmlAndTrim(post.excerpt, 20);
+                    const href = `/verhalen/${post.slug}/`;
+
+                    return (
+                        <article
+                            class={`tk-blog-wrapper flex h-full min-w-0 flex-col p-[20px] ${
+                                idx >= POSTS_PER_PAGE ? "hidden" : ""
+                            }`}
+                        >
+                            <a
+                                href={href}
+                                aria-label={post.title}
+                                class="group block aspect-[4/5] w-full overflow-hidden bg-black/5"
+                            >
+                                {image?.sourceUrl && (
+                                    <img
+                                        src={image.sourceUrl}
+                                        alt={image.altText || post.title}
+                                        class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                                        loading={idx < 3 ? "eager" : "lazy"}
+                                        fetchpriority={
+                                            idx === 0 ? "high" : "auto"
+                                        }
+                                    />
+                                )}
+                            </a>
+
+                            <div class="mt-7 flex flex-1 flex-col justify-between">
+                                <div class="min-w-0">
+                                    <h4 class="leading-tight text-tk-dark">
+                                        <a
+                                            href={href}
+                                            class="transition-colors hover:text-tk-pink"
+                                        >
+                                            {post.title}
+                                        </a>
+                                    </h4>
+
+                                    {excerpt && (
+                                        <p class="mt-4 text-[0.95rem] font-light leading-relaxed text-tk-dark/75">
+                                            {excerpt}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <!-- Scheidingslijntje + zwarte knop van de voorpagina -->
+                                <div class="mt-8 border-b border-tk-dark/20 pb-7">
+                                    <a href={href} class="tk-btn">
+                                        Verder lezen
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
+
+            <!-- Diamant Paginering -->
+            <div
+                id="tk-blog-pagination-wrap"
+                class={`mt-20 flex justify-end ${totalPages <= 1 ? "hidden" : ""}`}
+            >
+                <div
+                    id="tk-blog-pagination"
+                    class="flex flex-wrap items-center justify-end gap-5"
+                >
+                    {Array.from({ length: totalPages }).map((_, i) => {
+                        const pageNum = i + 1;
+                        const isActive = pageNum === 1;
+                        return (
+                            <button
+                                type="button"
+                                data-page={pageNum}
+                                aria-label={`Pagina ${pageNum}`}
+                                class="tk-blog-page-btn group flex cursor-pointer flex-col items-center gap-1.5"
+                            >
+                                <span
+                                    class="block h-[22px] w-[22px] bg-contain bg-center bg-no-repeat transition-all duration-300"
+                                    style={`background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                                        isActive
+                                            ? "Diamand.svg"
+                                            : "Diamand_Leeg.svg"
+                                    }'); opacity: ${isActive ? "1" : "0.55"}; transform: scale(${
+                                        isActive ? "1.15" : "1"
+                                    });`}
+                                />
+                                <span
+                                    class={`text-[13px] font-normal transition-colors ${
+                                        isActive
+                                            ? "text-tk-pink opacity-100"
+                                            : "text-tk-dark opacity-45 group-hover:text-tk-pink group-hover:opacity-100"
+                                    }`}
+                                >
+                                    {pageNum}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Plan jouw kennismaking (Contactformulier) -->
+        <ContactForm
+            titel="Plan jouw kennismaking"
+            intro="In 30 minuten helder of wij een match zijn"
+            tekst="Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
+        />
+    </main>
+</Layout>
+
+<script>
+    const blogGrid = document.getElementById("tk-blog-grid");
+    const blogWrappers = Array.from(
+        document.querySelectorAll<HTMLElement>(".tk-blog-wrapper"),
+    );
+    const paginationContainer = document.getElementById("tk-blog-pagination");
+    const gridSection = document.getElementById("blogs-grid-section");
+
+    const perPage = Number(blogGrid?.dataset.perPage || 9);
+    const totalPages = Math.ceil(blogWrappers.length / perPage);
+    let currentPage = 1;
+
+    function renderBlogPagination() {
+        if (!paginationContainer || totalPages <= 1) return;
+
+        paginationContainer.innerHTML = Array.from({ length: totalPages })
+            .map((_, i) => {
+                const pageNum = i + 1;
+                const isActive = pageNum === currentPage;
+                const icon = isActive ? "Diamand.svg" : "Diamand_Leeg.svg";
+                const opacity = isActive ? "1" : "0.55";
+                const scale = isActive ? "1.15" : "1";
+                const numClass = isActive
+                    ? "text-tk-pink opacity-100"
+                    : "text-tk-dark opacity-45 group-hover:text-tk-pink group-hover:opacity-100";
+
+                return `
+          <button
+            type="button"
+            data-page="${pageNum}"
+            aria-label="Pagina ${pageNum}"
+            class="tk-blog-page-btn group flex cursor-pointer flex-col items-center gap-1.5"
+          >
+            <span
+              class="block h-[22px] w-[22px] bg-contain bg-center bg-no-repeat transition-all duration-300"
+              style="background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${icon}'); opacity: ${opacity}; transform: scale(${scale});"
+            ></span>
+            <span class="text-[13px] font-normal transition-colors ${numClass}">
+              ${pageNum}
+            </span>
+          </button>
+        `;
+            })
+            .join("");
+    }
+
+    function showBlogPage(pageNum: number, shouldScroll = false) {
+        currentPage = pageNum;
+        const start = (currentPage - 1) * perPage;
+        const end = start + perPage;
+
+        blogWrappers.forEach((el, idx) => {
+            el.classList.toggle("hidden", idx < start || idx >= end);
+        });
+
+        renderBlogPagination();
+
+        if (shouldScroll && gridSection) {
+            const top =
+                gridSection.getBoundingClientRect().top + window.scrollY - 110;
+            window.scrollTo({ top, behavior: "smooth" });
+        }
+    }
+
+    paginationContainer?.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>(".tk-blog-page-btn");
+        if (!btn) return;
+
+        const nextPage = Number(btn.dataset.page);
+        if (!nextPage || nextPage === currentPage) return;
+
+        showBlogPage(nextPage, true);
+    });
+</script>

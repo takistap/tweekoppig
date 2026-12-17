@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import HeroCarousel from "../components/HeroCarousel.astro";
-import VideoFacade from "../components/VideoFacade.astro";
+import KlantcaseCard from "../components/KlantcaseCard.astro";
 import ContactForm from "../components/ContactForm.astro";
 import FaqAccordion from "../components/FaqAccordion.astro";
 import {
@@ -17,22 +17,14 @@ const [klantcases, uitgelicht, faqs] = await Promise.all([
     getFaqsVoorPagina("/"),
 ]);
 
-const uspIconMap: Record<string, string> = {
-    Fotografie:
-        "https://tweekoppig.nl/wp-content/uploads/2026/01/Fotografie.svg",
-    Videografie:
-        "https://tweekoppig.nl/wp-content/uploads/2026/01/Videografie.svg",
-    Strategie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
-    "Interactieve video":
-        "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
-    Interactief:
-        "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
-    Campagne: "https://tweekoppig.nl/wp-content/uploads/2026/01/Campagne.svg",
-    Web: "https://tweekoppig.nl/wp-content/uploads/2026/01/Web.svg",
-    Concept: "https://tweekoppig.nl/wp-content/uploads/2026/01/Concept.svg",
-    Copy: "https://tweekoppig.nl/wp-content/uploads/2026/01/Copy.svg",
-    Marketing: "https://tweekoppig.nl/wp-content/uploads/2026/01/Marketing.svg",
-    Animatie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Animatie.svg",
+const dienstLinkMap: Record<string, string> = {
+    Merkverhaal: "/klantcases/?expertise=Strategie",
+    Conceptontwikkeling: "/klantcases/?expertise=Concept",
+    Marketing: "/klantcases/?expertise=Marketing",
+    Video: "/klantcases/?expertise=Videografie",
+    "Interactieve video": "/klantcases/?expertise=Interactieve+video",
+    Website: "/klantcases/?expertise=Web",
+    Fotografie: "/klantcases/?expertise=Fotografie",
 };
 ---
 
@@ -81,9 +73,23 @@ const uspIconMap: Record<string, string> = {
                     </a>
                 </div>
                 <ul class="tk-list-styled lg:col-span-4 lg:col-start-9">
-                    {home.wieZijnWij.diensten.map((dienst) => (
-                        <li class="tk-theme-adapt">{dienst}</li>
-                    ))}
+                    {home.wieZijnWij.diensten.map((dienst) => {
+                        const href = dienstLinkMap[dienst];
+                        return (
+                            <li class="tk-theme-adapt">
+                                {href ? (
+                                    <a
+                                        href={href}
+                                        class="transition-colors hover:text-tk-pink"
+                                    >
+                                        {dienst}
+                                    </a>
+                                ) : (
+                                    dienst
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             </div>
         </section>
@@ -128,93 +134,12 @@ const uspIconMap: Record<string, string> = {
             </div>
         </section>
 
-        <!-- 4. Laatste 6 klantcases (full-width, afspeelbare video's + USP icons + hover reveal) -->
+        <!-- 4. Laatste 6 klantcases -->
         <section class="tk-section w-full px-6 lg:px-[50px]">
             <div class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2">
-                {klantcases.map((item, idx) => {
-                    const fields = item.klantcaseFields || {};
-                    const klant = Array.isArray(fields.opdrachtgever)
-                        ? fields.opdrachtgever[0]
-                        : fields.opdrachtgever;
-                    const poster =
-                        item.featuredImage?.node?.sourceUrl ||
-                        fields.videostill?.node?.sourceUrl ||
-                        fields.groteFoto?.node?.sourceUrl ||
-                        "";
-                    const usps = (fields.uspIcons || []).slice(0, 3);
-
-                    return (
-                        <article class="group flex flex-col">
-                            <VideoFacade
-                                videoRaw={fields.groteVideo}
-                                ivoryRaw={fields.groteIvory}
-                                posterUrl={poster}
-                                alt={
-                                    item.featuredImage?.node?.altText ||
-                                    item.title
-                                }
-                                href={`/klantcases/${item.slug}/`}
-                                priority={idx < 2}
-                            />
-
-                            <!-- Titel links + USP icoontjes rechts -->
-                            <div class="mt-5 flex items-start justify-between gap-6">
-                                <div class="min-w-0 flex-1">
-                                    {klant && (
-                                        <h6 class="pb-2 text-tk-muted">
-                                            {klant}
-                                        </h6>
-                                    )}
-                                    <h4 class="tk-theme-adapt">
-                                        <a
-                                            href={`/klantcases/${item.slug}/`}
-                                            class="transition-opacity hover:opacity-75"
-                                        >
-                                            {item.title}
-                                        </a>
-                                    </h4>
-                                </div>
-
-                                {usps.length > 0 && (
-                                    <div class="hidden shrink-0 items-start gap-4 sm:flex">
-                                        {usps.map((usp: string) =>
-                                            uspIconMap[usp] ? (
-                                                <div class="flex w-[60px] flex-col items-center text-center">
-                                                    <img
-                                                        src={uspIconMap[usp]}
-                                                        alt={usp}
-                                                        class="mb-1 h-[30px] w-[30px] object-contain brightness-0"
-                                                        loading="lazy"
-                                                    />
-                                                    <span class="block text-[9px] leading-tight uppercase tk-theme-adapt">
-                                                        {usp}
-                                                    </span>
-                                                </div>
-                                            ) : null,
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            <!-- Smooth Hover Reveal op desktop (altijd zichtbaar op mobiel/tablet) -->
-                            <div class="grid transition-all duration-400 ease-out max-xl:mt-4 max-xl:grid-rows-[1fr] max-xl:opacity-100 xl:grid-rows-[0fr] xl:opacity-0 xl:group-hover:mt-5 xl:group-hover:grid-rows-[1fr] xl:group-hover:opacity-100">
-                                <div class="overflow-hidden">
-                                    {fields.projectUitleg && (
-                                        <p class="opacity-80 tk-theme-adapt">
-                                            {fields.projectUitleg}
-                                        </p>
-                                    )}
-                                    <a
-                                        href={`/klantcases/${item.slug}/`}
-                                        class="mt-6 tk-btn"
-                                    >
-                                        Bekijk case
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                    );
-                })}
+                {klantcases.map((item, idx) => (
+                    <KlantcaseCard item={item} priority={idx < 2} />
+                ))}
             </div>
         </section>
 
@@ -286,55 +211,7 @@ const uspIconMap: Record<string, string> = {
             tekst={home.kennismaking.tekst}
         />
 
-        <!-- 8. FAQ's -->
+        <!-- 8. FAQ's (kleurt de hele viewport naar wit boven de grijze footer) -->
         <FaqAccordion faqs={faqs} titel={home.faqTitel} />
     </main>
 </Layout>
-
-<script>
-    // 1. Staggered reveal voor de routestappen
-    const revealObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.remove("opacity-0", "translate-y-6");
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.15 },
-    );
-    document
-        .querySelectorAll(".reveal-item")
-        .forEach((el) => revealObserver.observe(el));
-
-    // 2. Viewport achtergrond-switcher (kleurt de hele body naar dark of lavender)
-    const themedSections = document.querySelectorAll<HTMLElement>("[data-bg]");
-    const activeThemes = new Set<HTMLElement>();
-
-    const bgObserver = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                const el = entry.target as HTMLElement;
-                if (entry.isIntersecting) {
-                    activeThemes.add(el);
-                } else {
-                    activeThemes.delete(el);
-                }
-            });
-
-            const current = Array.from(activeThemes).pop();
-            if (current?.dataset.bg) {
-                document.body.dataset.theme = current.dataset.bg;
-            } else {
-                delete document.body.dataset.theme;
-            }
-        },
-        {
-            rootMargin: "-35% 0px -35% 0px",
-            threshold: 0,
-        },
-    );
-
-    themedSections.forEach((section) => bgObserver.observe(section));
-</script>

@@ -1,0 +1,438 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import KlantcaseCard from "../../components/KlantcaseCard.astro";
+import QuoteCarousel from "../../components/QuoteCarousel.astro";
+import { getAlleKlantcases, getAlleKlantquotes } from "../../lib/wp.js";
+
+const alleCases = await getAlleKlantcases();
+const alleQuotes = await getAlleKlantquotes(alleCases);
+
+const clientSet = new Set<string>();
+for (const c of alleCases) {
+    const raw = c.klantcaseFields?.opdrachtgever;
+    const name = Array.isArray(raw) ? raw[0] : raw;
+    if (name && typeof name === "string" && name.trim()) {
+        clientSet.add(name.trim());
+    }
+}
+const allClients = Array.from(clientSet).sort((a, b) =>
+    a.localeCompare(b, "nl"),
+);
+
+const allExpertises = [
+    "Animatie",
+    "Campagne",
+    "Concept",
+    "Copy",
+    "Fotografie",
+    "Interactieve video",
+    "Marketing",
+    "Strategie",
+    "Videografie",
+    "Web",
+];
+
+const ITEMS_PER_PAGE = 8;
+const initialTotalPages = Math.ceil(alleCases.length / ITEMS_PER_PAGE);
+---
+
+<Layout title="Ons werk — Tweekoppig">
+    <main>
+        <!-- 1. Header + Dual Filter Dropdowns (grid 4 - 5 - 3 verdeling) -->
+        <section
+            class="tk-container pt-14 pb-6 lg:pt-20 lg:pb-10"
+            id="klantcases-top"
+        >
+            <div class="grid items-start gap-10 lg:grid-cols-12">
+                <div class="lg:col-span-4">
+                    <h1 class="text-tk-dark">Ons werk</h1>
+                </div>
+
+                <div class="flex flex-col lg:col-span-5">
+                    <p class="text-tk-dark/85">
+                        Wil jij je ook onderscheiden én duurzaam groeien? Check
+                        hoe onze aanpak impact maakt bij onze lopende
+                        samenwerkingen.
+                    </p>
+
+                    <div class="mt-8 flex flex-col gap-5">
+                        <!-- Opdrachtgever Dropdown -->
+                        <div class="relative w-full">
+                            <select
+                                id="tk-client-filter"
+                                aria-label="Filter op opdrachtgever"
+                                class="h-[55px] w-full cursor-pointer appearance-none border border-tk-dark bg-transparent pr-11 pl-4 text-base font-light text-tk-dark transition-colors focus:border-tk-pink focus:outline-none"
+                            >
+                                <option value="">Alle opdrachtgevers</option>
+                                {allClients.map((client) => (
+                                    <option value={client}>{client}</option>
+                                ))}
+                            </select>
+                            <svg
+                                class="pointer-events-none absolute top-1/2 right-4 h-[18px] w-[18px] -translate-y-1/2 text-tk-dark"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+
+                        <!-- Expertise Dropdown -->
+                        <div class="relative w-full">
+                            <select
+                                id="tk-expertise-filter"
+                                aria-label="Filter op expertise"
+                                class="h-[55px] w-full cursor-pointer appearance-none border border-tk-dark bg-transparent pr-11 pl-4 text-base font-light text-tk-dark transition-colors focus:border-tk-pink focus:outline-none"
+                            >
+                                <option value="">Alle expertises</option>
+                                {allExpertises.map((exp) => (
+                                    <option value={exp}>{exp}</option>
+                                ))}
+                            </select>
+                            <svg
+                                class="pointer-events-none absolute top-1/2 right-4 h-[18px] w-[18px] -translate-y-1/2 text-tk-dark"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gecentreerde Diamant Paginering direct onder de filtersectie -->
+            <div
+                data-position="top"
+                class={`tk-pagination-wrap mt-12 flex justify-center ${
+                    initialTotalPages <= 1 ? "hidden" : ""
+                }`}
+            >
+                <div class="tk-pagination flex flex-wrap items-center justify-center gap-5">
+                    {Array.from({ length: initialTotalPages }).map((_, i) => {
+                        const pageNum = i + 1;
+                        const isActive = pageNum === 1;
+                        return (
+                            <button
+                                type="button"
+                                data-page={pageNum}
+                                aria-label={`Pagina ${pageNum}`}
+                                class="tk-page-btn group flex cursor-pointer flex-col items-center gap-1.5"
+                            >
+                                <span
+                                    class="block h-[22px] w-[22px] bg-contain bg-center bg-no-repeat transition-all duration-300"
+                                    style={`background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                                        isActive
+                                            ? "Diamand.svg"
+                                            : "Diamand_Leeg.svg"
+                                    }'); opacity: ${isActive ? "1" : "0.55"}; transform: scale(${
+                                        isActive ? "1.15" : "1"
+                                    });`}
+                                />
+                                <span
+                                    class={`text-[13px] font-normal transition-colors ${
+                                        isActive
+                                            ? "text-tk-pink opacity-100"
+                                            : "text-tk-dark opacity-45 group-hover:text-tk-pink group-hover:opacity-100"
+                                    }`}
+                                >
+                                    {pageNum}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Full-width 2-koloms Klantcases Grid + Onderste Paginering -->
+        <section
+            class="w-full px-6 pt-4 pb-16 lg:px-[50px]"
+            id="klantcases-grid-section"
+        >
+            <div
+                id="tk-cases-grid"
+                class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2"
+                data-per-page={ITEMS_PER_PAGE}
+            >
+                {alleCases.map((item, idx) => (
+                    <div
+                        class={`tk-case-wrapper ${idx >= ITEMS_PER_PAGE ? "hidden" : ""}`}
+                    >
+                        <KlantcaseCard item={item} priority={idx < 4} />
+                    </div>
+                ))}
+            </div>
+
+            <div id="tk-no-results" class="hidden py-20 text-center">
+                <h4 class="text-tk-dark">
+                    Geen klantcases gevonden voor deze combinatie.
+                </h4>
+                <button type="button" id="tk-reset-filters" class="mt-6 tk-btn">
+                    Toon alle cases
+                </button>
+            </div>
+
+            <!-- Onderste Diamant Paginering rechts uitgelijnd onder het grid -->
+            <div
+                data-position="bottom"
+                class={`tk-pagination-wrap mt-16 flex justify-end ${
+                    initialTotalPages <= 1 ? "hidden" : ""
+                }`}
+            >
+                <div class="tk-pagination flex flex-wrap items-center justify-end gap-5">
+                    {Array.from({ length: initialTotalPages }).map((_, i) => {
+                        const pageNum = i + 1;
+                        const isActive = pageNum === 1;
+                        return (
+                            <button
+                                type="button"
+                                data-page={pageNum}
+                                aria-label={`Pagina ${pageNum}`}
+                                class="tk-page-btn group flex cursor-pointer flex-col items-center gap-1.5"
+                            >
+                                <span
+                                    class="block h-[22px] w-[22px] bg-contain bg-center bg-no-repeat transition-all duration-300"
+                                    style={`background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                                        isActive
+                                            ? "Diamand.svg"
+                                            : "Diamand_Leeg.svg"
+                                    }'); opacity: ${isActive ? "1" : "0.55"}; transform: scale(${
+                                        isActive ? "1.15" : "1"
+                                    });`}
+                                />
+                                <span
+                                    class={`text-[13px] font-normal transition-colors ${
+                                        isActive
+                                            ? "text-tk-pink opacity-100"
+                                            : "text-tk-dark opacity-45 group-hover:text-tk-pink group-hover:opacity-100"
+                                    }`}
+                                >
+                                    {pageNum}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Random Klantquotes Carrousel -->
+        <QuoteCarousel quotes={alleQuotes} />
+    </main>
+</Layout>
+
+<script>
+    const grid = document.getElementById("tk-cases-grid");
+    const wrappers = Array.from(
+        document.querySelectorAll<HTMLElement>(".tk-case-wrapper"),
+    );
+    const clientSelect = document.getElementById(
+        "tk-client-filter",
+    ) as HTMLSelectElement | null;
+    const expertiseSelect = document.getElementById(
+        "tk-expertise-filter",
+    ) as HTMLSelectElement | null;
+    const noResults = document.getElementById("tk-no-results");
+    const resetBtn = document.getElementById("tk-reset-filters");
+    const paginationWraps = Array.from(
+        document.querySelectorAll<HTMLElement>(".tk-pagination-wrap"),
+    );
+    const paginationContainers = Array.from(
+        document.querySelectorAll<HTMLElement>(".tk-pagination"),
+    );
+    const gridSection = document.getElementById("klantcases-grid-section");
+
+    const perPage = Number(grid?.dataset.perPage || 8);
+    let currentPage = 1;
+    let matchingWrappers: HTMLElement[] = wrappers;
+
+    function pauseVideosInGrid() {
+        if (!gridSection) return;
+        window.dispatchEvent(
+            new CustomEvent("tk:pause-videos-in", {
+                detail: { container: gridSection },
+            }),
+        );
+    }
+
+    function syncUrlParams() {
+        const url = new URL(window.location.href);
+        const clientVal = clientSelect?.value || "";
+        const expVal = expertiseSelect?.value || "";
+
+        if (clientVal) {
+            url.searchParams.set("klant", clientVal);
+        } else {
+            url.searchParams.delete("klant");
+        }
+
+        if (expVal) {
+            url.searchParams.set("expertise", expVal);
+        } else {
+            url.searchParams.delete("expertise");
+        }
+
+        window.history.replaceState({}, "", url);
+    }
+
+    function renderPagination(totalPages: number) {
+        if (totalPages <= 1) {
+            paginationWraps.forEach((wrap) => wrap.classList.add("hidden"));
+            paginationContainers.forEach((container) => {
+                container.innerHTML = "";
+            });
+            return;
+        }
+
+        const buttonsHtml = Array.from({ length: totalPages })
+            .map((_, i) => {
+                const pageNum = i + 1;
+                const isActive = pageNum === currentPage;
+                const icon = isActive ? "Diamand.svg" : "Diamand_Leeg.svg";
+                const opacity = isActive ? "1" : "0.55";
+                const scale = isActive ? "1.15" : "1";
+                const numClass = isActive
+                    ? "text-tk-pink opacity-100"
+                    : "text-tk-dark opacity-45 group-hover:text-tk-pink group-hover:opacity-100";
+
+                return `
+          <button
+            type="button"
+            data-page="${pageNum}"
+            aria-label="Pagina ${pageNum}"
+            class="tk-page-btn group flex cursor-pointer flex-col items-center gap-1.5"
+          >
+            <span
+              class="block h-[22px] w-[22px] bg-contain bg-center bg-no-repeat transition-all duration-300"
+              style="background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${icon}'); opacity: ${opacity}; transform: scale(${scale});"
+            ></span>
+            <span class="text-[13px] font-normal transition-colors ${numClass}">
+              ${pageNum}
+            </span>
+          </button>
+        `;
+            })
+            .join("");
+
+        paginationWraps.forEach((wrap) => wrap.classList.remove("hidden"));
+        paginationContainers.forEach((container) => {
+            container.innerHTML = buttonsHtml;
+        });
+    }
+
+    function renderPage(scrollToGrid = false) {
+        pauseVideosInGrid();
+
+        wrappers.forEach((w) => w.classList.add("hidden"));
+
+        if (matchingWrappers.length === 0) {
+            noResults?.classList.remove("hidden");
+            renderPagination(0);
+            return;
+        }
+
+        noResults?.classList.add("hidden");
+
+        const totalPages = Math.ceil(matchingWrappers.length / perPage);
+        if (currentPage > totalPages) currentPage = 1;
+
+        const start = (currentPage - 1) * perPage;
+        const end = start + perPage;
+
+        matchingWrappers
+            .slice(start, end)
+            .forEach((w) => w.classList.remove("hidden"));
+        renderPagination(totalPages);
+
+        if (scrollToGrid && gridSection) {
+            const top =
+                gridSection.getBoundingClientRect().top + window.scrollY - 110;
+            window.scrollTo({ top, behavior: "smooth" });
+        }
+    }
+
+    function applyFilters(resetPage = true) {
+        const activeClient = (clientSelect?.value || "").trim();
+        const activeExp = (expertiseSelect?.value || "").trim();
+
+        matchingWrappers = wrappers.filter((wrapper) => {
+            const card = wrapper.querySelector<HTMLElement>(".tk-case-card");
+            if (!card) return false;
+
+            const cardClient = (card.dataset.client || "").trim();
+            const cardUsps = (card.dataset.usps || "")
+                .split("|")
+                .filter(Boolean);
+
+            const clientMatch = !activeClient || cardClient === activeClient;
+            const expMatch =
+                !activeExp ||
+                cardUsps.includes(activeExp) ||
+                (activeExp === "Interactieve video" &&
+                    cardUsps.includes("Interactief"));
+
+            return clientMatch && expMatch;
+        });
+
+        if (resetPage) currentPage = 1;
+        renderPage(false);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let hasInitialFilter = false;
+
+    if (clientSelect && params.has("klant")) {
+        clientSelect.value = params.get("klant") || "";
+        hasInitialFilter = true;
+    }
+    if (expertiseSelect && params.has("expertise")) {
+        expertiseSelect.value = params.get("expertise") || "";
+        hasInitialFilter = true;
+    }
+    if (hasInitialFilter) {
+        applyFilters(true);
+    }
+
+    clientSelect?.addEventListener("change", () => {
+        syncUrlParams();
+        applyFilters(true);
+    });
+
+    expertiseSelect?.addEventListener("change", () => {
+        syncUrlParams();
+        applyFilters(true);
+    });
+
+    resetBtn?.addEventListener("click", () => {
+        if (clientSelect) clientSelect.value = "";
+        if (expertiseSelect) expertiseSelect.value = "";
+        syncUrlParams();
+        applyFilters(true);
+    });
+
+    paginationWraps.forEach((wrap) => {
+        const shouldScroll = wrap.dataset.position === "bottom";
+        wrap.addEventListener("click", (e) => {
+            const target = e.target as HTMLElement | null;
+            const btn = target?.closest<HTMLButtonElement>(".tk-page-btn");
+            if (!btn) return;
+
+            const nextPage = Number(btn.dataset.page);
+            if (!nextPage || nextPage === currentPage) return;
+
+            currentPage = nextPage;
+            renderPage(shouldScroll);
+        });
+    });
+</script>

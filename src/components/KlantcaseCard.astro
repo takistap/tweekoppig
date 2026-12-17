@@ -1,0 +1,102 @@
+---
+import VideoFacade from "./VideoFacade.astro";
+
+interface Props {
+    item: any;
+    priority?: boolean;
+}
+
+const { item, priority = false } = Astro.props;
+
+const uspIconMap: Record<string, string> = {
+    Fotografie:
+        "https://tweekoppig.nl/wp-content/uploads/2026/01/Fotografie.svg",
+    Videografie:
+        "https://tweekoppig.nl/wp-content/uploads/2026/01/Videografie.svg",
+    Strategie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
+    "Interactieve video":
+        "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
+    Interactief:
+        "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
+    Campagne: "https://tweekoppig.nl/wp-content/uploads/2026/01/Campagne.svg",
+    Web: "https://tweekoppig.nl/wp-content/uploads/2026/01/Web.svg",
+    Concept: "https://tweekoppig.nl/wp-content/uploads/2026/01/Concept.svg",
+    Copy: "https://tweekoppig.nl/wp-content/uploads/2026/01/Copy.svg",
+    Marketing: "https://tweekoppig.nl/wp-content/uploads/2026/01/Marketing.svg",
+    Animatie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Animatie.svg",
+};
+
+const fields = item.klantcaseFields || {};
+const klant = Array.isArray(fields.opdrachtgever)
+    ? fields.opdrachtgever[0] || ""
+    : fields.opdrachtgever || "";
+const poster =
+    item.featuredImage?.node?.sourceUrl ||
+    fields.videostill?.node?.sourceUrl ||
+    fields.groteFoto?.node?.sourceUrl ||
+    "";
+const allUsps: string[] = Array.isArray(fields.uspIcons) ? fields.uspIcons : [];
+const uspsToShow = allUsps.slice(0, 3);
+---
+
+<article
+    class="tk-case-card flex flex-col"
+    data-client={klant}
+    data-usps={allUsps.join("|")}
+>
+    <VideoFacade
+        provider={fields.videoProvider || "auto"}
+        mediaValue={fields.videoId || fields.videoUrl || ""}
+        videoRaw={fields.groteVideo}
+        ivoryRaw={fields.groteIvory}
+        posterUrl={poster}
+        alt={item.featuredImage?.node?.altText || item.title}
+        href={`/klantcase/${item.slug}/`}
+        priority={priority}
+    />
+
+    <!-- Titel links + USP icoontjes rechts -->
+    <div class="mt-6 flex items-start justify-between gap-6">
+        <div class="min-w-0 flex-1">
+            {klant && <h6 class="pb-2 text-tk-muted">{klant}</h6>}
+            <h4 class="tk-theme-adapt">
+                <a
+                    href={`/klantcase/${item.slug}/`}
+                    class="transition-opacity hover:opacity-75"
+                >
+                    {item.title}
+                </a>
+            </h4>
+        </div>
+
+        {uspsToShow.length > 0 && (
+            <div class="hidden shrink-0 items-start gap-4 sm:flex">
+                {uspsToShow.map((usp: string) =>
+                    uspIconMap[usp] ? (
+                        <div class="flex w-[60px] flex-col items-center text-center">
+                            <img
+                                src={uspIconMap[usp]}
+                                alt={usp}
+                                class="mb-1 h-[30px] w-[30px] object-contain brightness-0"
+                                loading="lazy"
+                            />
+                            <span class="block text-[9px] leading-tight uppercase tk-theme-adapt">
+                                {usp}
+                            </span>
+                        </div>
+                    ) : null,
+                )}
+            </div>
+        )}
+    </div>
+
+    <!-- Beschrijving + knop altijd zichtbaar -->
+    <div class="mt-4">
+        {fields.projectUitleg && (
+            <p class="opacity-80 tk-theme-adapt">{fields.projectUitleg}</p>
+        )}
+        <a href={`/klantcase/${item.slug}/`} class="mt-6 tk-btn">
+            Bekijk case
+        </a>
+    </div>
+</article>

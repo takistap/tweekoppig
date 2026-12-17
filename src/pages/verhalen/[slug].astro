@@ -1,0 +1,267 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getBlogPosts, getBlogPostBySlug } from "../../lib/wp.js";
+
+export async function getStaticPaths() {
+    const posts = await getBlogPosts(100);
+    return posts.map((post) => ({
+        params: { slug: post.slug },
+    }));
+}
+
+const { slug } = Astro.params;
+const [post, allePosts] = await Promise.all([
+    getBlogPostBySlug(slug),
+    getBlogPosts(100),
+]);
+
+if (!post) {
+    return Astro.redirect("/onze-verhalen/");
+}
+
+// Alle andere berichten op datum van nieuw naar oud, minus het huidige blogbericht
+const overigePosts = allePosts
+    .filter((item) => item.slug !== slug)
+    .sort(
+        (a, b) =>
+            new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime(),
+    );
+
+function stripHtmlAndTrim(html?: string | null, maxWords = 20): string {
+    if (!html) return "";
+    const clean = html
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const words = clean.split(" ");
+    if (words.length <= maxWords) return clean;
+    return `${words.slice(0, maxWords).join(" ")}...`;
+}
+
+function cleanLeadHtml(html?: string | null): string {
+    if (!html) return "";
+    return html.replace(/<p>\s*<\/p>/gi, "").trim();
+}
+
+// Verdeel de overige posts in pagina's van 3 voor de carrousel op desktop
+const PER_SLIDE = 3;
+const carouselPages: any[][] = [];
+for (let i = 0; i < overigePosts.length; i += PER_SLIDE) {
+    carouselPages.push(overigePosts.slice(i, i + PER_SLIDE));
+}
+---
+
+<Layout
+    title={`${post.title} — Tweekoppig`}
+    description={stripHtmlAndTrim(post.excerpt, 30)}
+>
+    <main>
+        <!-- 1. Kruimelpad + H1 + Lead -->
+        <section class="tk-container pt-12 pb-10 lg:pt-16 lg:pb-12">
+            <div class="mx-auto max-w-[920px]">
+                <nav
+                    aria-label="Kruimelpad"
+                    class="mb-8 text-sm font-light text-tk-muted"
+                >
+                    <a href="/" class="hover:text-tk-pink">
+                        Home
+                    </a>
+                    <span class="mx-2">/</span>
+                    <a href="/onze-verhalen/" class="hover:text-tk-pink">
+                        blog
+                    </a>
+                    <span class="mx-2">/</span>
+                    <span class="text-tk-dark/70">{post.title}</span>
+                </nav>
+
+                <h1 class="leading-[1.1] text-tk-dark">{post.title}</h1>
+
+                {post.excerpt && (
+                    <div
+                        class="tk-prose mt-8 text-lg text-tk-dark/85 lg:text-xl"
+                        set:html={cleanLeadHtml(post.excerpt)}
+                    />
+                )}
+            </div>
+        </section>
+
+        <!-- 2. Uitgelichte afbeelding -->
+        {post.featuredImage?.node?.sourceUrl && (
+            <section class="tk-container pb-12">
+                <div class="mx-auto max-w-[1120px] overflow-hidden bg-black/5">
+                    <img
+                        src={post.featuredImage.node.sourceUrl}
+                        alt={post.featuredImage.node.altText || post.title}
+                        class="h-auto w-full object-cover"
+                        loading="eager"
+                        fetchpriority="high"
+                    />
+                </div>
+            </section>
+        )}
+
+        <!-- 3. Artikelinhoud -->
+        <section class="tk-container pb-24 lg:pb-32">
+            <article class="mx-auto max-w-[820px]">
+                <div class="tk-prose" set:html={post.content} />
+            </article>
+        </section>
+
+        <!-- 4. Carrousel "Wat we nog meer schreven" op witte achtergrond boven de footer -->
+        {carouselPages.length > 0 && (
+            <section
+                data-bg="white"
+                class="w-full px-8 pt-20 pb-28 sm:px-12 lg:px-[72px] lg:pt-28 lg:pb-36"
+                id="related-posts-carousel"
+            >
+                <div class="mb-14">
+                    <h2 class="text-tk-dark">Wat we nog meer schreven</h2>
+                </div>
+
+                <div class="grid" id="related-posts-track">
+                    {carouselPages.map((group, pageIdx) => {
+                        const isFirst = pageIdx === 0;
+                        return (
+                            <div
+                                class={`related-slide col-start-1 row-start-1 grid gap-x-12 gap-y-24 transition-opacity duration-500 ease-in-out md:grid-cols-2 md:gap-x-16 lg:grid-cols-3 xl:gap-x-20 ${
+                                    isFirst
+                                        ? "z-10 opacity-100 pointer-events-auto"
+                                        : "z-0 opacity-0 pointer-events-none"
+                                }`}
+                                data-slide={pageIdx}
+                                aria-hidden={!isFirst}
+                            >
+                                {group.map((item) => {
+                                    const img = item.featuredImage?.node;
+                                    const itemExcerpt = stripHtmlAndTrim(
+                                        item.excerpt,
+                                        20,
+                                    );
+                                    const itemHref = `/verhalen/${item.slug}/`;
+
+                                    return (
+                                        <article class="flex h-full min-w-0 flex-col p-[20px]">
+                                            <a
+                                                href={itemHref}
+                                                aria-label={item.title}
+                                                class="group block aspect-[4/5] w-full overflow-hidden bg-black/5"
+                                            >
+                                                {img?.sourceUrl && (
+                                                    <img
+                                                        src={img.sourceUrl}
+                                                        alt={
+                                                            img.altText ||
+                                                            item.title
+                                                        }
+                                                        class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                                                        loading="lazy"
+                                                    />
+                                                )}
+                                            </a>
+
+                                            <div class="mt-7 flex flex-1 flex-col justify-between">
+                                                <div class="min-w-0">
+                                                    <h4 class="leading-tight text-tk-dark">
+                                                        <a
+                                                            href={itemHref}
+                                                            class="transition-colors hover:text-tk-pink"
+                                                        >
+                                                            {item.title}
+                                                        </a>
+                                                    </h4>
+
+                                                    {itemExcerpt && (
+                                                        <p class="mt-4 text-[0.95rem] font-light leading-relaxed text-tk-dark/75">
+                                                            {itemExcerpt}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div class="mt-8 border-b border-tk-dark/20 pb-7">
+                                                    <a
+                                                        href={itemHref}
+                                                        class="tk-btn"
+                                                    >
+                                                        Verder lezen
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {carouselPages.length > 1 && (
+                    <div class="mt-14 flex items-center justify-center gap-3">
+                        {carouselPages.map((_, dotIdx) => {
+                            const active = dotIdx === 0;
+                            return (
+                                <button
+                                    type="button"
+                                    data-target={dotIdx}
+                                    aria-label={`Ga naar groep ${dotIdx + 1}`}
+                                    class="related-dot h-4 w-4 cursor-pointer bg-contain bg-center bg-no-repeat transition-all duration-300"
+                                    style={`background-image: url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                                        active
+                                            ? "Diamand.svg"
+                                            : "Diamand_Leeg.svg"
+                                    }'); opacity: ${active ? "1" : "0.5"}; transform: scale(${
+                                        active ? "1.2" : "1"
+                                    });`}
+                                />
+                            );
+                        })}
+                    </div>
+                )}
+            </section>
+        )}
+    </main>
+</Layout>
+
+<script>
+    const relatedSlides = Array.from(
+        document.querySelectorAll<HTMLElement>(".related-slide"),
+    );
+    const relatedDots = Array.from(
+        document.querySelectorAll<HTMLElement>(".related-dot"),
+    );
+
+    let activeSlide = 0;
+
+    function setRelatedSlide(nextIndex: number) {
+        if (relatedSlides.length <= 1) return;
+        activeSlide = (nextIndex + relatedSlides.length) % relatedSlides.length;
+
+        relatedSlides.forEach((slide, i) => {
+            const isActive = i === activeSlide;
+            slide.classList.toggle("z-10", isActive);
+            slide.classList.toggle("opacity-100", isActive);
+            slide.classList.toggle("pointer-events-auto", isActive);
+
+            slide.classList.toggle("z-0", !isActive);
+            slide.classList.toggle("opacity-0", !isActive);
+            slide.classList.toggle("pointer-events-none", !isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
+        });
+
+        relatedDots.forEach((dot) => {
+            const targetIdx = Number(dot.getAttribute("data-target"));
+            const isDotActive = targetIdx === activeSlide;
+            dot.style.backgroundImage = `url('https://tweekoppig.nl/wp-content/uploads/2026/01/${
+                isDotActive ? "Diamand.svg" : "Diamand_Leeg.svg"
+            }')`;
+            dot.style.opacity = isDotActive ? "1" : "0.5";
+            dot.style.transform = isDotActive ? "scale(1.2)" : "scale(1)";
+        });
+    }
+
+    relatedDots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+            const target = Number(dot.getAttribute("data-target"));
+            setRelatedSlide(target);
+        });
+    });
+</script>
