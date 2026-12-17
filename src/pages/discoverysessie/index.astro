@@ -8,6 +8,20 @@ import pageData from "../../../content/pages/discoverysessie.json";
 const sections = pageData.sections || [];
 const hasFaqSection = sections.some((s: any) => s._template === "faqSection");
 const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
+
+function resolveMediaUrl(sec: any): string {
+    const wpUrl =
+        typeof sec?.wpMediaUrl === "string" ? sec.wpMediaUrl.trim() : "";
+    if (wpUrl) return wpUrl;
+
+    if (typeof sec?.afbeelding === "string") {
+        return sec.afbeelding.trim();
+    }
+    if (sec?.afbeelding && typeof sec.afbeelding === "object") {
+        return (sec.afbeelding.src || sec.afbeelding.url || "").trim();
+    }
+    return "";
+}
 ---
 
 <Layout
@@ -17,12 +31,17 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
     <main>
         {sections.map((sec: any) => {
             switch (sec._template) {
-                case "pageHeader":
+                case "pageHeader": {
+                    const showDiamond = Boolean(sec.diamantje);
                     return (
                         <section class="tk-container pt-14 pb-10 lg:pt-20 lg:pb-12">
                             <div class="grid items-start gap-8 lg:grid-cols-12">
                                 <div class="lg:col-span-4">
-                                    <h1 class="text-3xl leading-[1.08] text-tk-dark lg:text-[2.75rem]">
+                                    <h1
+                                        class={`text-3xl leading-[1.08] text-tk-dark lg:text-[2.75rem] ${
+                                            showDiamond ? "" : "before:hidden"
+                                        }`}
+                                    >
                                         {sec.titel}
                                     </h1>
                                 </div>
@@ -34,14 +53,16 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
                             </div>
                         </section>
                     );
+                }
 
-                case "containerImage":
+                case "containerImage": {
+                    const imgUrl = resolveMediaUrl(sec);
                     return (
                         <section class="tk-container py-6 lg:py-10">
-                            {sec.afbeelding && (
+                            {imgUrl && (
                                 <div class="overflow-hidden bg-black/5">
                                     <img
-                                        src={sec.afbeelding}
+                                        src={imgUrl}
                                         alt={
                                             sec.alt ||
                                             pageData.seoTitle ||
@@ -54,6 +75,7 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
                             )}
                         </section>
                     );
+                }
 
                 case "titleTextDarkBox":
                     return (
@@ -85,14 +107,14 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
                                     )}
                                 </div>
 
-                                <div class="bg-tk-dark p-10 text-[#F6F6F6] lg:col-span-5 lg:col-start-7 lg:p-12">
+                                <div class="tk-dark-box p-10 lg:col-span-5 lg:col-start-7 lg:p-12">
                                     {sec.blokTitel && (
                                         <h4 class="leading-snug text-tk-pink">
                                             {sec.blokTitel}
                                         </h4>
                                     )}
                                     {sec.blokTekst && (
-                                        <p class="mt-4 whitespace-pre-line font-light text-[#F6F6F6]/90">
+                                        <p class="mt-4 whitespace-pre-line font-light opacity-90">
                                             {sec.blokTekst}
                                         </p>
                                     )}
@@ -115,7 +137,7 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
 
                                 <div class="mt-20 grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
                                     {(sec.stappen || []).map((stap: any) => (
-                                        <div class="reveal-item flex flex-col justify-between opacity-0 translate-y-6 transition-all duration-700">
+                                        <div class="reveal-item flex translate-y-6 flex-col justify-between opacity-0 transition-all duration-700">
                                             <div>
                                                 <div class="flex items-baseline gap-4">
                                                     {stap.nummer && (
@@ -149,7 +171,7 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
                                     ))}
 
                                     {sec.toonKaart && (
-                                        <div class="reveal-item flex flex-col justify-between bg-[#F6F6F6] p-10 text-tk-dark opacity-0 translate-y-6 shadow-sm transition-all duration-700">
+                                        <div class="reveal-item flex translate-y-6 flex-col justify-between bg-[#F6F6F6] p-10 text-tk-dark opacity-0 shadow-sm transition-all duration-700">
                                             <div>
                                                 {sec.kaartTitel && (
                                                     <h4 class="text-tk-pink">
@@ -195,49 +217,52 @@ const faqs = hasFaqSection ? await getFaqsVoorPagina("/discoverysessie/") : [];
 
                 case "mediaTextSplit": {
                     const isReversed = sec.positie === "fotoRechts";
+                    const imgUrl = resolveMediaUrl(sec);
                     const alineaas = (sec.tekst || "")
                         .split(/\n\s*\n/)
                         .map((s: string) => s.trim())
                         .filter(Boolean);
 
                     return (
-                        <section class="tk-container tk-section">
-                            <div class="grid items-center gap-12 lg:grid-cols-12">
-                                {sec.afbeelding && (
+                        <section class="w-full py-16 lg:py-24">
+                            <div class="grid w-full grid-cols-1 items-center lg:grid-cols-2">
+                                {imgUrl && (
                                     <div
-                                        class={`overflow-hidden bg-black/5 lg:col-span-6 ${
+                                        class={`h-full w-full overflow-hidden bg-black/5 ${
                                             isReversed
                                                 ? "lg:order-2"
                                                 : "lg:order-1"
                                         }`}
                                     >
                                         <img
-                                            src={sec.afbeelding}
+                                            src={imgUrl}
                                             alt={sec.alt || sec.titel || ""}
-                                            class="h-auto w-full object-cover"
+                                            class="h-full max-h-[680px] w-full object-cover"
                                             loading="lazy"
                                         />
                                     </div>
                                 )}
 
                                 <div
-                                    class={`lg:col-span-6 ${
+                                    class={`px-6 py-12 sm:px-12 lg:py-16 ${
                                         isReversed
-                                            ? "lg:order-1 lg:pr-6"
-                                            : "lg:order-2 lg:pl-6"
+                                            ? "lg:order-1 lg:pr-16 xl:pl-[max(2rem,calc((100vw-1550px)/2+2rem))]"
+                                            : "lg:order-2 lg:pl-16 xl:pr-[max(2rem,calc((100vw-1550px)/2+2rem))]"
                                     }`}
                                 >
-                                    {sec.titel && (
-                                        <h3 class="leading-snug tk-theme-adapt">
-                                            {sec.titel}
-                                        </h3>
-                                    )}
-                                    <div class="mt-6 space-y-5">
-                                        {alineaas.map((alinea: string) => (
-                                            <p class="font-light leading-relaxed opacity-85 tk-theme-adapt">
-                                                {alinea}
-                                            </p>
-                                        ))}
+                                    <div class="max-w-[640px]">
+                                        {sec.titel && (
+                                            <h3 class="leading-snug tk-theme-adapt">
+                                                {sec.titel}
+                                            </h3>
+                                        )}
+                                        <div class="mt-6 space-y-5">
+                                            {alineaas.map((alinea: string) => (
+                                                <p class="font-light leading-relaxed opacity-85 tk-theme-adapt">
+                                                    {alinea}
+                                                </p>
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             </div>

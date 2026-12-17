@@ -4,6 +4,8 @@ import HeroCarousel from "../components/HeroCarousel.astro";
 import KlantcaseCard from "../components/KlantcaseCard.astro";
 import ContactForm from "../components/ContactForm.astro";
 import FaqAccordion from "../components/FaqAccordion.astro";
+import PageSections from "../components/PageSections.astro";
+import RichText from "../components/RichText.astro";
 import {
     getKlantcases,
     getUitgelichteKlantcases,
@@ -11,11 +13,76 @@ import {
 } from "../lib/wp.js";
 import home from "../../content/pages/home.json";
 
+const sections = home.sections || [];
+const hasHero = sections.some((s: any) => s._template === "homeHeroCarousel");
+const hasCases = sections.some((s: any) => s._template === "homeKlantcases");
+const hasFaq = sections.some((s: any) => s._template === "faqSection");
+
 const [klantcases, uitgelicht, faqs] = await Promise.all([
-    getKlantcases(6),
-    getUitgelichteKlantcases(),
-    getFaqsVoorPagina("/"),
+    hasCases ? getKlantcases(6) : Promise.resolve([]),
+    hasHero ? getUitgelichteKlantcases() : Promise.resolve([]),
+    hasFaq ? getFaqsVoorPagina("/") : Promise.resolve([]),
 ]);
+
+type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5";
+
+function resolveHeadingTag(
+    selected: string | undefined,
+    fallback: HeadingLevel,
+): HeadingLevel {
+    if (
+        selected === "h1" ||
+        selected === "h2" ||
+        selected === "h3" ||
+        selected === "h4" ||
+        selected === "h5"
+    ) {
+        return selected;
+    }
+    return fallback;
+}
+
+function getHeadingSizeClass(
+    tag: HeadingLevel,
+    selectedOverride?: string,
+): string {
+    if (!selectedOverride || selectedOverride === "default") {
+        return "";
+    }
+    switch (tag) {
+        case "h1":
+            return "text-3xl leading-[1.08] lg:text-[2.75rem]";
+        case "h2":
+            return "text-2xl leading-[1.15] lg:text-[2.25rem]";
+        case "h3":
+            return "text-xl leading-snug lg:text-[1.75rem]";
+        case "h4":
+            return "text-lg leading-snug lg:text-[1.35rem]";
+        case "h5":
+            return "text-base font-medium leading-snug lg:text-lg";
+    }
+}
+
+function resolveUrl(primary: unknown, fallback: unknown): string {
+    const p = typeof primary === "string" ? primary.trim() : "";
+    if (p) return p;
+
+    if (typeof fallback === "string") {
+        return fallback.trim();
+    }
+    if (fallback && typeof fallback === "object") {
+        const obj = fallback as { src?: string; url?: string };
+        return (obj.src || obj.url || "").trim();
+    }
+    return "";
+}
+
+function resolveBgAttr(achtergrond: string | undefined, fallback?: string) {
+    if (!achtergrond || achtergrond === "default") {
+        return fallback;
+    }
+    return achtergrond;
+}
 
 const dienstLinkMap: Record<string, string> = {
     Merkverhaal: "/klantcases/?expertise=Strategie",
@@ -28,190 +95,335 @@ const dienstLinkMap: Record<string, string> = {
 };
 ---
 
-<Layout title="Tweekoppig — Jouw verhaal wordt ons verhaal">
+<Layout
+    title={home.seoTitle || "Tweekoppig — Jouw verhaal wordt ons verhaal"}
+    description={home.seoDescription || ""}
+>
     <main>
-        <!-- 1. Hero Carrousel -->
-        <HeroCarousel cases={uitgelicht} />
-
-        <!-- 2. Wie zijn wij (grid-4-4-4 & grid-4-3-1-4) -->
-        <section class="tk-container tk-section">
-            <div class="grid gap-10 lg:grid-cols-12">
-                <div class="lg:col-span-4">
-                    <h1 class="tk-heading-diamond tk-theme-adapt">
-                        {home.wieZijnWij.titel}
-                    </h1>
-                </div>
-
-                <div class="grid gap-10 bg-tk-dark p-10 text-[#F6F6F6] shadow-sm md:grid-cols-2 lg:col-span-8 lg:p-12">
-                    <div>
-                        <h5 class="text-tk-pink">
-                            {home.wieZijnWij.kolom1Titel}
-                        </h5>
-                        <p class="mt-4 whitespace-pre-line font-light text-[#F6F6F6]/90">
-                            {home.wieZijnWij.kolom1Tekst}
-                        </p>
-                    </div>
-                    <div>
-                        <h5 class="text-tk-pink">
-                            {home.wieZijnWij.kolom2Titel}
-                        </h5>
-                        <p class="mt-4 whitespace-pre-line font-light text-[#F6F6F6]/90">
-                            {home.wieZijnWij.kolom2Tekst}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Wij helpen je graag met een... (grid-4-3-1-4) -->
-            <div class="mt-28 grid items-start gap-10 lg:grid-cols-12">
-                <div class="lg:col-span-3 lg:col-start-5">
-                    <h3 class="tk-theme-adapt">
-                        {home.wieZijnWij.helpenTitel}
-                    </h3>
-                    <a href="#kennismaking" class="mt-6 tk-btn">
-                        Plan een kennismaking
-                    </a>
-                </div>
-                <ul class="tk-list-styled lg:col-span-4 lg:col-start-9">
-                    {home.wieZijnWij.diensten.map((dienst) => {
-                        const href = dienstLinkMap[dienst];
-                        return (
-                            <li class="tk-theme-adapt">
-                                {href ? (
-                                    <a
-                                        href={href}
-                                        class="transition-colors hover:text-tk-pink"
-                                    >
-                                        {dienst}
-                                    </a>
-                                ) : (
-                                    dienst
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
-            </div>
-        </section>
-
-        <!-- 3. De route (kleurt de hele viewport smooth naar donkerblauw) -->
-        <section id="route-section" data-bg="dark" class="tk-section">
-            <div class="tk-container">
-                <div class="grid lg:grid-cols-2">
-                    <h2 class="tk-heading-diamond tk-theme-adapt">
-                        {home.route.titel}
-                    </h2>
-                </div>
-
-                <div class="mt-20 grid gap-14 md:grid-cols-2 lg:grid-cols-3">
-                    {home.route.stappen.map((stap, i) => (
-                        <div
-                            class="reveal-item opacity-0 translate-y-6 transition-all duration-700"
-                            style={`transition-delay: ${i * 100}ms`}
-                        >
-                            <div class="flex items-baseline gap-4">
-                                <span class="font-heading text-4xl font-light opacity-35 tk-theme-adapt">
-                                    {stap.nummer}
-                                </span>
-                                <h4 class="tk-theme-adapt">{stap.titel}</h4>
-                            </div>
-                            <p class="mt-4 opacity-80 tk-theme-adapt lg:pl-12">
-                                {stap.tekst}
-                            </p>
+        {sections.map((sec: any) => {
+            switch (sec._template) {
+                case "homeHeroCarousel": {
+                    if (sec.toonCarrousel === false) return null;
+                    return (
+                        <div data-bg={resolveBgAttr(sec.achtergrond)}>
+                            <HeroCarousel cases={uitgelicht} />
                         </div>
-                    ))}
+                    );
+                }
 
-                    <!-- Contrast kaart: altijd licht vlak met donkere tekst -->
-                    <div class="reveal-item opacity-0 translate-y-6 bg-[#F6F6F6] p-10 text-tk-dark shadow-sm transition-all duration-700">
-                        <h4 class="text-tk-pink">
-                            {home.route.werkwijzeTitel}
-                        </h4>
-                        <p class="mt-4 text-tk-dark/85">
-                            {home.route.werkwijzeTekst}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
+                case "homeWieZijnWij": {
+                    const WieTitelTag = resolveHeadingTag(sec.titelTag, "h1");
+                    const Kol1Tag = resolveHeadingTag(sec.kolom1TitelTag, "h5");
+                    const Kol2Tag = resolveHeadingTag(sec.kolom2TitelTag, "h5");
+                    const HelpenTag = resolveHeadingTag(
+                        sec.helpenTitelTag,
+                        "h3",
+                    );
+                    const showDiamond = Boolean(sec.diamantje);
 
-        <!-- 4. Laatste 6 klantcases -->
-        <section class="tk-section w-full px-6 lg:px-[50px]">
-            <div class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2">
-                {klantcases.map((item, idx) => (
-                    <KlantcaseCard item={item} priority={idx < 2} />
-                ))}
-            </div>
-        </section>
+                    return (
+                        <section
+                            data-bg={resolveBgAttr(sec.achtergrond)}
+                            class="tk-container tk-section"
+                        >
+                            <div class="grid gap-10 lg:grid-cols-12">
+                                <div class="lg:col-span-4">
+                                    <WieTitelTag
+                                        class={`${getHeadingSizeClass(WieTitelTag, sec.titelTag)} tk-theme-adapt ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.titel}
+                                    </WieTitelTag>
+                                </div>
 
-        <!-- 5. Groei in business (grid-1-7-4 & grid-1-5-5-1) -->
-        <section class="tk-container tk-section">
-            <div class="grid lg:grid-cols-12">
-                <div class="lg:col-span-7 lg:col-start-2">
-                    <h2 class="tk-heading-diamond tk-theme-adapt">
-                        {home.groei.titel}
-                    </h2>
-                </div>
-            </div>
+                                <div class="grid gap-10 bg-tk-dark p-10 text-[#F6F6F6] shadow-sm md:grid-cols-2 lg:col-span-8 lg:p-12">
+                                    <div>
+                                        <Kol1Tag
+                                            class={`${getHeadingSizeClass(Kol1Tag, sec.kolom1TitelTag)} text-tk-pink`}
+                                        >
+                                            {sec.kolom1Titel}
+                                        </Kol1Tag>
+                                        <RichText
+                                            content={sec.kolom1Tekst}
+                                            class="mt-4 text-[#F6F6F6]/90"
+                                        />
+                                    </div>
+                                    <div>
+                                        <Kol2Tag
+                                            class={`${getHeadingSizeClass(Kol2Tag, sec.kolom2TitelTag)} text-tk-pink`}
+                                        >
+                                            {sec.kolom2Titel}
+                                        </Kol2Tag>
+                                        <RichText
+                                            content={sec.kolom2Tekst}
+                                            class="mt-4 text-[#F6F6F6]/90"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
 
-            <div class="mt-16 grid items-start gap-12 lg:grid-cols-12">
-                <div class="lg:col-span-5 lg:col-start-2">
-                    <h4 class="tk-theme-adapt">{home.groei.subtitel}</h4>
-                    <p class="mt-4 opacity-80 tk-theme-adapt">
-                        {home.groei.tekst}
-                    </p>
-                    <a href="#kennismaking" class="mt-8 tk-btn tk-btn-pink">
-                        {home.groei.ctaLabel}
-                    </a>
-                </div>
-                <div class="bg-tk-dark p-10 text-[#F6F6F6] lg:col-span-5 lg:p-12">
-                    <h5 class="text-tk-pink">{home.groei.kaartTitel}</h5>
-                    <p class="mt-4 text-[#F6F6F6]/85">
-                        {home.groei.kaartTekst}
-                    </p>
-                </div>
-            </div>
-        </section>
+                            <div class="mt-28 grid items-start gap-10 lg:grid-cols-12">
+                                <div class="lg:col-span-3 lg:col-start-5">
+                                    <HelpenTag
+                                        class={`${getHeadingSizeClass(HelpenTag, sec.helpenTitelTag)} tk-theme-adapt`}
+                                    >
+                                        {sec.helpenTitel}
+                                    </HelpenTag>
+                                    <a href="#kennismaking" class="mt-6 tk-btn">
+                                        Plan een kennismaking
+                                    </a>
+                                </div>
+                                <ul class="tk-list-styled lg:col-span-4 lg:col-start-9">
+                                    {(sec.diensten || []).map(
+                                        (dienst: string) => {
+                                            const href = dienstLinkMap[dienst];
+                                            return (
+                                                <li class="tk-theme-adapt">
+                                                    {href ? (
+                                                        <a
+                                                            href={href}
+                                                            class="transition-colors hover:text-tk-pink"
+                                                        >
+                                                            {dienst}
+                                                        </a>
+                                                    ) : (
+                                                        dienst
+                                                    )}
+                                                </li>
+                                            );
+                                        },
+                                    )}
+                                </ul>
+                            </div>
+                        </section>
+                    );
+                }
 
-        <!-- 6. Discoverysessie CTA (kleurt de hele viewport smooth naar lavendel) -->
-        <section
-            id="lavender-section"
-            data-bg="lavender"
-            class="tk-section w-full"
-        >
-            <div class="grid items-center gap-12 lg:grid-cols-12">
-                <div class="aspect-[3/2] overflow-hidden bg-black/10 lg:col-span-6">
-                    <img
-                        src={
-                            home.discoveryCta.afbeelding ||
-                            "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-1536x1024.jpg"
-                        }
-                        alt={home.discoveryCta.titel}
-                        class="h-full w-full object-cover"
-                    />
-                </div>
-                <div class="px-6 lg:col-span-5 lg:px-8">
-                    <h3 class="text-tk-dark">{home.discoveryCta.titel}</h3>
-                    <p class="mt-4 text-tk-dark/85">
-                        {home.discoveryCta.tekst}
-                    </p>
-                    <a
-                        href={home.discoveryCta.knopLink}
-                        class="mt-8 tk-btn tk-btn-pink"
-                    >
-                        {home.discoveryCta.knopTekst}
-                    </a>
-                </div>
-            </div>
-        </section>
+                case "homeRoute": {
+                    const RouteTitelTag = resolveHeadingTag(sec.titelTag, "h2");
+                    const StapTitelTag = resolveHeadingTag(
+                        sec.stapTitelTag,
+                        "h4",
+                    );
+                    const WerkwijzeTag = resolveHeadingTag(
+                        sec.werkwijzeTitelTag,
+                        "h4",
+                    );
+                    const showDiamond = Boolean(sec.diamantje);
 
-        <!-- 7. Contactformulier -->
-        <ContactForm
-            titel={home.kennismaking.titel}
-            intro={home.kennismaking.intro}
-            tekst={home.kennismaking.tekst}
-        />
+                    return (
+                        <section
+                            id="route-section"
+                            data-bg={resolveBgAttr(sec.achtergrond, "dark")}
+                            class="tk-section"
+                        >
+                            <div class="tk-container">
+                                <div class="grid lg:grid-cols-2">
+                                    <RouteTitelTag
+                                        class={`${getHeadingSizeClass(RouteTitelTag, sec.titelTag)} tk-theme-adapt ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.titel}
+                                    </RouteTitelTag>
+                                </div>
 
-        <!-- 8. FAQ's (kleurt de hele viewport naar wit boven de grijze footer) -->
-        <FaqAccordion faqs={faqs} titel={home.faqTitel} />
+                                <div class="mt-20 grid gap-14 md:grid-cols-2 lg:grid-cols-3">
+                                    {(sec.stappen || []).map(
+                                        (stap: any, i: number) => (
+                                            <div
+                                                class="reveal-item opacity-0 translate-y-6 transition-all duration-700"
+                                                style={`transition-delay: ${i * 100}ms`}
+                                            >
+                                                <div class="flex items-baseline gap-4">
+                                                    <span class="font-heading text-4xl font-light opacity-35 tk-theme-adapt">
+                                                        {stap.nummer}
+                                                    </span>
+                                                    <StapTitelTag
+                                                        class={`${getHeadingSizeClass(StapTitelTag, sec.stapTitelTag)} tk-theme-adapt`}
+                                                    >
+                                                        {stap.titel}
+                                                    </StapTitelTag>
+                                                </div>
+                                                <RichText
+                                                    content={stap.tekst}
+                                                    class="mt-4 opacity-80 tk-theme-adapt lg:pl-12"
+                                                />
+                                            </div>
+                                        ),
+                                    )}
+
+                                    <div class="reveal-item opacity-0 translate-y-6 bg-[#F6F6F6] p-10 text-tk-dark shadow-sm transition-all duration-700">
+                                        <WerkwijzeTag
+                                            class={`${getHeadingSizeClass(WerkwijzeTag, sec.werkwijzeTitelTag)} text-tk-pink`}
+                                        >
+                                            {sec.werkwijzeTitel}
+                                        </WerkwijzeTag>
+                                        <RichText
+                                            content={sec.werkwijzeTekst}
+                                            class="mt-4 text-tk-dark/85"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    );
+                }
+
+                case "homeKlantcases": {
+                    const items = klantcases.slice(0, sec.aantal || 6);
+                    return (
+                        <section
+                            data-bg={resolveBgAttr(sec.achtergrond)}
+                            class="tk-section w-full px-6 lg:px-[50px]"
+                        >
+                            <div class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2">
+                                {items.map((item: any, idx: number) => (
+                                    <KlantcaseCard
+                                        item={item}
+                                        priority={idx < 2}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    );
+                }
+
+                case "homeGroei": {
+                    const GroeiTitelTag = resolveHeadingTag(sec.titelTag, "h2");
+                    const GroeiSubTag = resolveHeadingTag(
+                        sec.subtitelTag,
+                        "h4",
+                    );
+                    const GroeiKaartTag = resolveHeadingTag(
+                        sec.kaartTitelTag,
+                        "h4",
+                    );
+                    const showDiamond = Boolean(sec.diamantje);
+
+                    return (
+                        <section
+                            data-bg={resolveBgAttr(sec.achtergrond)}
+                            class="tk-container tk-section"
+                        >
+                            <div class="grid lg:grid-cols-12">
+                                <div class="lg:col-span-7 lg:col-start-2">
+                                    <GroeiTitelTag
+                                        class={`${getHeadingSizeClass(GroeiTitelTag, sec.titelTag)} tk-theme-adapt ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.titel}
+                                    </GroeiTitelTag>
+                                </div>
+                            </div>
+
+                            <div class="mt-16 grid items-start gap-12 lg:grid-cols-12">
+                                <div class="lg:col-span-5 lg:col-start-2">
+                                    <GroeiSubTag
+                                        class={`${getHeadingSizeClass(GroeiSubTag, sec.subtitelTag)} tk-theme-adapt`}
+                                    >
+                                        {sec.subtitel}
+                                    </GroeiSubTag>
+                                    <RichText
+                                        content={sec.tekst}
+                                        class="mt-4 opacity-80 tk-theme-adapt"
+                                    />
+                                    {sec.ctaLabel && (
+                                        <a
+                                            href="#kennismaking"
+                                            class="mt-8 tk-btn tk-btn-pink"
+                                        >
+                                            {sec.ctaLabel}
+                                        </a>
+                                    )}
+                                </div>
+                                <div class="tk-dark-box p-10 lg:col-span-5 lg:col-start-7 lg:p-12">
+                                    {sec.kaartTitel && (
+                                        <GroeiKaartTag
+                                            class={`${getHeadingSizeClass(GroeiKaartTag, sec.kaartTitelTag)} leading-snug text-tk-pink`}
+                                        >
+                                            {sec.kaartTitel}
+                                        </GroeiKaartTag>
+                                    )}
+                                    <RichText
+                                        content={sec.kaartTekst}
+                                        class="mt-4 font-light opacity-90"
+                                    />
+                                </div>
+                            </div>
+                        </section>
+                    );
+                }
+
+                case "homeDiscoveryCta": {
+                    const DiscoveryTag = resolveHeadingTag(sec.titelTag, "h3");
+                    const imgUrl = resolveUrl(sec.wpMediaUrl, sec.afbeelding);
+
+                    return (
+                        <section
+                            id="lavender-section"
+                            data-bg={resolveBgAttr(sec.achtergrond, "lavender")}
+                            class="tk-section w-full"
+                        >
+                            <div class="grid items-center gap-12 lg:grid-cols-12">
+                                <div class="aspect-[3/2] overflow-hidden bg-black/10 lg:col-span-6">
+                                    <img
+                                        src={
+                                            imgUrl ||
+                                            "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-1536x1024.jpg"
+                                        }
+                                        alt={
+                                            sec.alt ||
+                                            sec.titel ||
+                                            "Discoverysessie"
+                                        }
+                                        class="h-full w-full object-cover"
+                                    />
+                                </div>
+                                <div class="px-6 lg:col-span-5 lg:px-8">
+                                    <DiscoveryTag
+                                        class={`${getHeadingSizeClass(DiscoveryTag, sec.titelTag)} text-tk-dark`}
+                                    >
+                                        {sec.titel}
+                                    </DiscoveryTag>
+                                    <RichText
+                                        content={sec.tekst}
+                                        class="mt-4 text-tk-dark/85"
+                                    />
+                                    {sec.knopTekst && sec.knopLink && (
+                                        <a
+                                            href={sec.knopLink}
+                                            class="mt-8 tk-btn tk-btn-pink"
+                                        >
+                                            {sec.knopTekst}
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    );
+                }
+
+                default:
+                    return (
+                        <PageSections
+                            sections={[sec]}
+                            faqs={faqs}
+                            defaultTitle={
+                                home.seoTitle ||
+                                "Tweekoppig — Jouw verhaal wordt ons verhaal"
+                            }
+                        />
+                    );
+            }
+        })}
     </main>
 </Layout>

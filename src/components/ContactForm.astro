@@ -2,14 +2,37 @@
 interface Props {
     titel?: string;
     intro?: string;
-    tekst?: string;
+    tekst?: any;
+}
+
+function extractPlainText(val: any): string {
+    if (!val) return "";
+    if (typeof val === "string") return val;
+    const nodes = Array.isArray(val.children)
+        ? val.children
+        : Array.isArray(val)
+          ? val
+          : [];
+    return nodes
+        .map((node: any) => {
+            if (typeof node?.text === "string") return node.text;
+            if (Array.isArray(node?.children)) return extractPlainText(node);
+            return "";
+        })
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 const {
     titel = "Plan jouw kennismaking",
     intro = "In 30 minuten helder of wij een match zijn",
-    tekst = "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.",
+    tekst: rawTekst = "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.",
 } = Astro.props;
+
+const tekst =
+    extractPlainText(rawTekst) ||
+    "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.";
 ---
 
 <section id="kennismaking" data-bg="white" class="tk-container tk-section">

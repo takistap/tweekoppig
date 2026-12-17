@@ -3,26 +3,27 @@
   "seoDescription": "Weet (weer) wie je bent, wat je wil en hoe je daar komt. Zodat je vanuit een heldere visie kunt werken.",
   "sections": [
     {
-      "_template": "pageHeader",
       "titel": "De discoverysessie",
-      "intro": "Weet (weer) wie je bent, wat je wil en hoe je daar komt. Zodat je vanuit een heldere visie kunt werken. Ieder traject dat we doen, starten we met een discoverysessie. Samen duiken we in jouw vraag. We pluizen uit waar de echte uitdaging zit en garanderen je een inzicht om verder te kunnen."
+      "diamantje": false,
+      "intro": "Weet (weer) wie je bent, wat je wil en hoe je daar komt. Zodat je vanuit een heldere visie kunt werken. Ieder traject dat we doen, starten we met een discoverysessie. Samen duiken we in jouw vraag. We pluizen uit waar de echte uitdaging zit en garanderen je een inzicht om verder te kunnen.",
+      "_template": "pageHeader"
     },
     {
-      "_template": "containerImage",
       "afbeelding": "https://tweekoppig.nl/wp-content/uploads/2026/01/discoverysessie-flipover.jpg",
-      "alt": "De discoverysessie op flipover"
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2026/06/TAKI9549-2.jpg",
+      "alt": "De discoverysessie op flipover",
+      "_template": "containerImage"
     },
     {
-      "_template": "titleTextDarkBox",
       "sectieTitel": "Gegarandeerd inzicht",
       "subtitel": "Weg met de ruis, terug naar de essentie",
       "tekst": "Heb je een personeelstekort maar lukt het je niet nieuw talent aan te trekken? Heb je een goed verhaal maar komt het bij jouw doelgroep niet binnen? Heb je het beste product maar blijft groei achter? Of 'moet' je iets met marketing, maar weet je niet waar je moet beginnen?",
       "afsluitRegel": "Dan plan je een discoverysessie.",
       "blokTitel": "Klaar om de regie terug te pakken?",
-      "blokTekst": "In twee uur leggen wij de essentie van jouw probleem bloot. Zodat jij weet waar je moet beginnen met het terugvinden van jouw focus."
+      "blokTekst": "In twee uur leggen wij de essentie van jouw probleem bloot. Zodat jij weet waar je moet beginnen met het terugvinden van jouw focus.",
+      "_template": "titleTextDarkBox"
     },
     {
-      "_template": "stepsDarkSection",
       "titel": "De route die wij samen afleggen",
       "stappen": [
         {
@@ -63,32 +64,33 @@
       ],
       "toonKaart": true,
       "kaartTitel": "Investering",
-      "kaartTekst": "Onze discoverysessie boek je voor €749,- excl. btw.\n\nGeen addertjes, geen verplichtingen. Helderheid in jouw volgende stap."
+      "kaartTekst": "Onze discoverysessie boek je voor €749,- excl. btw.\n\nGeen addertjes, geen verplichtingen. Helderheid in jouw volgende stap.",
+      "_template": "stepsDarkSection"
     },
     {
-      "_template": "quoteBlock",
       "quote": "De oplossing zit al in je, wij helpen hem te zien.",
       "auteur": "- Floor, Tweekoppig -",
-      "quoteKleur": "black"
+      "quoteKleur": "pink",
+      "_template": "quoteBlock"
     },
     {
-      "_template": "mediaTextSplit",
       "positie": "fotoLinks",
-      "afbeelding": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-1536x1024.jpg",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/frionnet-20251024-1279-hr-scaled.jpg",
       "alt": "Floor en Takis van Tweekoppig",
       "titel": "De vraag achter jouw vraag leidt tot helderheid",
-      "tekst": "Achter jouw initiële vraag, ligt jouw ware behoefte. De ware uitdaging. Die uitdaging halen we boven en pakken we aan.\n\nAltijd met een bedrijfskundige benadering en creatieve inslag. Zo loop jij met helderheid naar buiten en weet jij precies wat je vervolgstap moet zijn.\n\nNa de discoverysessie samen verder? Met onze retainer heb je doorlopend toegang tot onze kritische breinen. Liever op projectbasis werken? Dan ontwikkelen we een passend concept en begeleiden de creatieve uitvoer."
+      "tekst": "Achter jouw initiële vraag, ligt jouw ware behoefte. De ware uitdaging. Die uitdaging halen we boven en pakken we aan.\n\nAltijd met een bedrijfskundige benadering en creatieve inslag. Zo loop jij met helderheid naar buiten en weet jij precies wat je vervolgstap moet zijn.\n\nNa de discoverysessie samen verder? Met onze retainer heb je doorlopend toegang tot onze kritische breinen. Liever op projectbasis werken? Dan ontwikkelen we een passend concept en begeleiden de creatieve uitvoer.",
+      "_template": "mediaTextSplit"
     },
     {
-      "_template": "contactSection",
       "titel": "Plan jouw kennismaking",
       "intro": "In 30 minuten helder of wij een match zijn",
-      "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
+      "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.",
+      "_template": "contactSection"
     },
     {
-      "_template": "faqSection",
       "titel": "Dit wil je misschien ook nog weten",
-      "paginaUri": "/discoverysessie/"
+      "paginaUri": "/discoverysessie/",
+      "_template": "faqSection"
     }
   ]
 }

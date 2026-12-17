@@ -1,71 +1,119 @@
 {
-  "wieZijnWij": {
-    "titel": "Wie zijn wij en wat doen wij",
-    "kolom1Titel": "Wij helpen ondernemers en marketingmanagers naar succes.",
-    "kolom1Tekst": "Met een merk dat klopt en een verhaal dat blijft hangen.\n\nAls klein, verfijnd creatief strategisch bureau geloven wij dat echte impact ontstaat vanuit scherp denken en oprechte betrokkenheid.",
-    "kolom2Titel": "Wij zijn Tweekoppig",
-    "kolom2Tekst": "Tweekoppig betekent twee perspectieven, twee achtergronden en één gezamenlijke overtuiging: strategie en creativiteit horen onlosmakelijk bij elkaar. Creategie noemen we dat.",
-    "helpenTitel": "Wij helpen je graag met een...",
-    "diensten": [
-      "Merkverhaal",
-      "Conceptontwikkeling",
-      "Marketing",
-      "Video",
-      "Interactieve video",
-      "Fotografie",
-      "Website"
-    ]
-  },
-  "route": {
-    "titel": "De route die wij samen afleggen",
-    "stappen": [
-      {
-        "nummer": "01",
-        "titel": "Kennismaking",
-        "tekst": "In 30 minuten bepalen we of we een match zijn."
-      },
-      {
-        "nummer": "02",
-        "titel": "Discoverysessie",
-        "tekst": "Een gegarandeerd 'Aha-moment', jouw inzicht."
-      },
-      {
-        "nummer": "03",
-        "titel": "Concept",
-        "tekst": "Jouw 'Aha-moment' vertaalt in een concept dat mensen in beweging brengt."
-      },
-      {
-        "nummer": "04",
-        "titel": "Retainer",
-        "tekst": "Waarborg jouw helderheid in iedere stap."
-      },
-      {
-        "nummer": "05",
-        "titel": "Creatieve output",
-        "tekst": "Beweeg mensen met de juiste creatieve output: video, fotografie, sterke copy of grafische materialen."
-      }
-    ],
-    "werkwijzeTitel": "Onze werkwijze",
-    "werkwijzeTekst": "Onze werkwijze is gebouwd om jou sneller bij de kern te brengen. Geen eindeloze historie, maar een praktische route die zorgt voor helderheid, richting én creatieve output die écht beweegt."
-  },
-  "groei": {
-    "titel": "Groei in business vraagt om creativiteit en strategie",
-    "subtitel": "Marketing begint bij identiteit, niet bij campagnes",
-    "tekst": "Marketing gaat niet over social media campagnes, advertenties en leads genereren. Het gaat over weten wie je bent, wat jou anders maakt dan concurrenten en welke unieke waarde jij biedt.",
-    "ctaLabel": "Plan een kennismaking",
-    "kaartTitel": "Discoverysessie",
-    "kaartTekst": "Bij Tweekoppig draait het om echt begrijpen. Daarom starten we elk traject met een discoverysessie waarin we samen jouw drijfveren en uitdagingen helder krijgen."
-  },
-  "discoveryCta": {
-    "titel": "Gegarandeerd inzicht tijdens onze discoverysessie",
-    "tekst": "Weet (weer) wie je bent, wat je wil en hoe je daar komt. Zodat je vanuit een heldere visie kunt werken.",
-    "knopTekst": "Check de discoverysessie",
-    "knopLink": "/discoverysessie/"
-  },
-  "kennismaking": {
-    "titel": "Plan jouw kennismaking",
-    "intro": "In 30 minuten helder of we een match zijn",
-    "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
-  },
-  "faqTitel": "Even dit voor we beginnen"
+  "seoTitle": "Tweekoppig — Jouw verhaal wordt ons verhaal",
+  "seoDescription": "Wij helpen ondernemers en marketingmanagers naar succes. Met een merk dat klopt en een verhaal dat blijft hangen.",
+  "sections": [
+    {
+      "_template": "homeHeroCarousel",
+      "achtergrond": "default",
+      "toonCarrousel": true
+    },
+    {
+      "_template": "homeWieZijnWij",
+      "achtergrond": "default",
+      "titel": "Wie zijn wij en wat doen wij",
+      "titelTag": "h1",
+      "diamantje": true,
+      "kolom1Titel": "Wij helpen ondernemers en marketingmanagers naar succes.",
+      "kolom1TitelTag": "h5",
+      "kolom1Tekst": "Met een merk dat klopt en een verhaal dat blijft hangen.\n\nAls klein, verfijnd creatief strategisch bureau geloven wij dat echte impact ontstaat vanuit scherp denken en oprechte betrokkenheid.",
+      "kolom2Titel": "Wij zijn Tweekoppig",
+      "kolom2TitelTag": "h5",
+      "kolom2Tekst": "Tweekoppig betekent twee perspectieven, twee achtergronden en één gezamenlijke overtuiging: strategie en creativiteit horen onlosmakelijk bij elkaar. Creategie noemen we dat.",
+      "helpenTitel": "Wij helpen je graag met een...",
+      "helpenTitelTag": "h3",
+      "diensten": [
+        "Merkverhaal",
+        "Conceptontwikkeling",
+        "Marketing",
+        "Video",
+        "Interactieve video",
+        "Fotografie",
+        "Website"
+      ]
+    },
+    {
+      "_template": "homeRoute",
+      "achtergrond": "dark",
+      "titel": "De route die wij samen afleggen",
+      "titelTag": "h2",
+      "diamantje": true,
+      "stapTitelTag": "h4",
+      "stappen": [
+        {
+          "nummer": "01",
+          "titel": "Kennismaking",
+          "tekst": "In 30 minuten bepalen we of we een match zijn."
+        },
+        {
+          "nummer": "02",
+          "titel": "Discoverysessie",
+          "tekst": "Een gegarandeerd 'Aha-moment', jouw inzicht."
+        },
+        {
+          "nummer": "03",
+          "titel": "Concept",
+          "tekst": "Jouw 'Aha-moment' vertaalt in een concept dat mensen in beweging brengt."
+        },
+        {
+          "nummer": "04",
+          "titel": "Retainer",
+          "tekst": "Waarborg jouw helderheid in iedere stap."
+        },
+        {
+          "nummer": "05",
+          "titel": "Creatieve output",
+          "tekst": "Beweeg mensen met de juiste creatieve output: video, fotografie, sterke copy of grafische materialen."
+        }
+      ],
+      "werkwijzeTitel": "Onze werkwijze",
+      "werkwijzeTitelTag": "h4",
+      "werkwijzeTekst": "Onze werkwijze is gebouwd om jou sneller bij de kern te brengen. Geen eindeloze historie, maar een praktische route die zorgt voor helderheid, richting én creatieve output die écht beweegt."
+    },
+    {
+      "_template": "homeKlantcases",
+      "achtergrond": "default",
+      "aantal": 6
+    },
+    {
+      "_template": "homeGroei",
+      "achtergrond": "default",
+      "titel": "Groei in business vraagt om creativiteit en strategie",
+      "titelTag": "h2",
+      "diamantje": true,
+      "subtitel": "Marketing begint bij identiteit, niet bij campagnes",
+      "subtitelTag": "h4",
+      "tekst": "Marketing gaat niet over social media campagnes, advertenties en leads genereren. Het gaat over weten wie je bent, wat jou anders maakt dan concurrenten en welke unieke waarde jij biedt.",
+      "ctaLabel": "Plan een kennismaking",
+      "kaartTitel": "Discoverysessie",
+      "kaartTitelTag": "h4",
+      "kaartTekst": "Bij Tweekoppig draait het om echt begrijpen. Daarom starten we elk traject met een discoverysessie waarin we samen jouw drijfveren en uitdagingen helder krijgen."
+    },
+    {
+      "_template": "homeDiscoveryCta",
+      "achtergrond": "lavender",
+      "titel": "Gegarandeerd inzicht tijdens onze discoverysessie",
+      "titelTag": "h3",
+      "tekst": "Weet (weer) wie je bent, wat je wil en hoe je daar komt. Zodat je vanuit een heldere visie kunt werken.",
+      "knopTekst": "Check de discoverysessie",
+      "knopLink": "/discoverysessie/",
+      "afbeelding": "",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-1536x1024.jpg",
+      "alt": "Discoverysessie bij Tweekoppig"
+    },
+    {
+      "_template": "contactSection",
+      "achtergrond": "white",
+      "titel": "Plan jouw kennismaking",
+      "titelTag": "h2",
+      "intro": "In 30 minuten helder of we een match zijn",
+      "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
+    },
+    {
+      "_template": "faqSection",
+      "achtergrond": "white",
+      "titel": "Even dit voor we beginnen",
+      "titelTag": "h2",
+      "paginaUri": "/"
+    }
+  ]
 }

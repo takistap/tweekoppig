@@ -222,6 +222,11 @@ body[data-theme="white"] {
   color: var(--color-tk-dark);
 }
 
+body[data-theme="gray"] {
+  background-color: #ECECEC;
+  color: var(--color-tk-dark);
+}
+
 .tk-theme-adapt {
   color: var(--color-tk-dark);
   transition: color 0.6s ease;
@@ -446,4 +451,49 @@ body[data-theme="dark"] .tk-btn:not(.tk-btn-pink):hover {
 .tk-heading-quotes--black::before,
 .tk-heading-quotes--black::after {
   filter: brightness(0);
+}
+
+.tk-dark-box {
+  background-color: var(--color-tk-dark);
+  color: #F6F6F6;
+  transition: background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body[data-theme="dark"] .tk-dark-box {
+  background-color: #FFFFFF;
+  color: var(--color-tk-dark);
+}
+
+.tk-no-diamond::before,
+.tk-no-diamond::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* --- RICH-TEXT (WYSIWYG) OPMAAK IN TINA BLOKKEN --- */
+.tk-richtext ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-block: 0.75rem;
+}
+
+.tk-richtext ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-block: 0.75rem;
+}
+
+.tk-richtext li + li {
+  margin-top: 0.35rem;
+}
+
+.tk-richtext a:not(.tk-btn) {
+  color: var(--color-tk-pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tk-richtext a:not(.tk-btn):hover {
+  opacity: 0.8;
 }

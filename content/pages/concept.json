@@ -1,0 +1,99 @@
+{
+  "seoTitle": "Concept — Tweekoppig",
+  "seoDescription": "Hoe zorg je ervoor dat jouw doelgroep ziet wat jouw merk anders maakt dan anderen? Alles begint bij een goed verhaal en ijzersterk concept.",
+  "sections": [
+    {
+      "titel": "Concept",
+      "titelTag": "h2",
+      "diamantje": false,
+      "introRich": "Hoe zorg je ervoor dat jouw doelgroep ziet wat jouw merk anders maakt dan anderen? Dat ze kiezen voor jou om waar jullie als merk voor staan? Of het nou gaat over het aantrekken van nieuwe collega’s, klanten of partners, alles begint bij een goed verhaal en ijzersterk concept.\n",
+      "_template": "pageHeader"
+    },
+    {
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-scaled.jpg",
+      "alt": "Concept brainstorm op whiteboard bij Tweekoppig",
+      "_template": "containerImage"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "Herkenbaar?",
+      "diamantje": true,
+      "items": [
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Intake.svg",
+          "icoonAlt": "Werkgeversmerk icoon",
+          "titel": "\"Ik wil dat potentiële collega's echt voor ons kiezen.\"",
+          "tekst": "Organisaties met een sterk werkgeversmerk trekken makkelijker mensen aan die passen bij de organisatie. Met het opbouwen van een employer brand stuur je hoe potentiële collega's naar jullie organisatie kijken. Daarmee vergroot je de kans om mensen aan te trekken die daadwerkelijk bij jullie passen. Een krachtig concept is de basis van ieder succesvol werkgeversmerk.\n"
+        },
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Inzicht.svg",
+          "icoonAlt": "Nieuw product icoon",
+          "titel": "\"We lanceren binnenkort een nieuw product.\"",
+          "tekst": "En daarbij waarschijnlijk een campagne om de markt te laten weten wat eraan komt. Het moment om goed na te denken over jouw boodschap en hoe deze boodschap verpakt. Een goed concept ligt aan de basis van iedere campagne.\n"
+        },
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
+          "icoonAlt": "Nieuw verhaal icoon",
+          "titel": "\"Onze ambities zijn veranderd, we zijn toe aan een nieuw verhaal.\"",
+          "tekst": "Organisaties groeien. Ambities veranderen. Als je voelt 'dat wat we vertellen, past niet meer bij wie we zijn', ben je toe aan een nieuw verhaal. Een verhaal dat je op een passende manier vertelt met een goed concept. Zodat alles wat je gaat doen, klopt bij jullie ambities, én bij wie jullie zijn.\n"
+        }
+      ],
+      "_template": "threeColumnFeatures"
+    },
+    {
+      "achtergrond": "default",
+      "sectieTitel": "Waarom een concept onmisbaar is",
+      "sectieTitelTag": "default",
+      "diamantje": true,
+      "positie": "rechts",
+      "kolom1Titel": "Marketing gaat over het doorleven van een ijzersterk concept",
+      "kolom1Tekst": "Een succesvolle organisatie bouw je op een ijzersterk concept. Het geeft richting aan alles wat je doet. Daarmee is het concept hét fundament van jouw merk en al jouw (marketing)activiteiten.\n\nEen passend concept is er niet zomaar. Het vraagt radicale eerlijkheid over wie je bent, waar je als merk voor staat en wat je wil bereiken.\n",
+      "kolom2Titel": "Creategie slaat de brug tussen strategie en creativiteit",
+      "kolom2Tekst": "Jouw concept slaat de brug tussen strategie en creatieve uitvoer. Wij noemen dat creategie, oftewel; strategisch toegepaste creativiteit. Want een strategie is zo sterk als de uitvoer. Een concept waarborgt jouw strategie en vormt de blauwdruk voor alles wat je doet. Zodat je de juiste doelgroep bereikt, overtuigt en bindt. Lees hier waarom marketing niet gaat over middelen maar over het doorleven van een ijzersterk concept.\n",
+      "_template": "titleTextDarkBox"
+    },
+    {
+      "achtergrond": "default",
+      "quote": "Informatie zonder emotie beklijft niet",
+      "quoteTag": "default",
+      "auteur": "- Takis, Tweekoppig -",
+      "quoteKleur": "pink",
+      "_template": "quoteBlock"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "Jouw verhaal, emotioneel geladen",
+      "titelTag": "h1",
+      "tekst": "Een goed concept vangt de aandacht van jouw doelgroep én beklijft. Het 'doet' iets met je.\n\nMaar hoe herken je en goed concept? Als je als merk een beetje buikpijn krijgt van het idee. Je voelt 'als ik dit doe vinden mensen dit heel tof, óf ik schrik ze af'. En dat is precies wat je wil. Alleen zo laat je zien dat je anders bent. Waar je voor staat en wie je wil bereiken.\n",
+      "afsluitRegel": "Klaar om jouw verhaal stevig neer te zetten?",
+      "knopTekst": "Plan een kennismaking",
+      "knopLink": "#kennismaking",
+      "blokTitel": "Conceptontwikkeling",
+      "blokTitelTag": "default",
+      "blokTekst": "Ieder concept is maatwerk. Afhankelijk van jouw situatie, start een conceptontwikkelingstraject vanaf €2.500,- excl. btw.\n",
+      "_template": "ctaDarkBox"
+    },
+    {
+      "achtergrond": "lavender",
+      "positie": "fotoLinks",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-scaled.jpg",
+      "alt": "Creatieve uitvoer op basis van concept",
+      "titel": "Creatieve uitvoer als logisch vervolg",
+      "tekst": "Als het concept staat, is creatieve uitvoer een logisch vervolg. Je weet precies wat je op je website moet vertellen, welke kanalen je wil inzetten, welke content je nodig hebt en welke middelen je gaat gebruiken om jouw doelgroep te bereiken.\n\nJouw concept is dé leidraad voor al jouw (marketing)activiteiten. Benieuwd waarmee we andere organisaties hielpen? Bekijk ons werk.\n",
+      "_template": "mediaTextSplit"
+    },
+    {
+      "achtergrond": "gray",
+      "titel": "Plan jouw kennismaking",
+      "intro": "In 30 minuten helder of wij een match zijn",
+      "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.\n",
+      "_template": "contactSection"
+    },
+    {
+      "achtergrond": "white",
+      "titel": "Dit wil je misschien ook nog weten",
+      "paginaUri": "/concept/",
+      "_template": "faqSection"
+    }
+  ]
+}

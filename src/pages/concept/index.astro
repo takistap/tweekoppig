@@ -1,0 +1,23 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageSections from "../../components/PageSections.astro";
+import { getFaqsVoorPagina } from "../../lib/wp.js";
+import pageData from "../../../content/pages/concept.json";
+
+const sections = pageData.sections || [];
+const hasFaqSection = sections.some((s: any) => s._template === "faqSection");
+const faqs = hasFaqSection ? await getFaqsVoorPagina("/concept/") : [];
+---
+
+<Layout
+    title={pageData.seoTitle || "Concept — Tweekoppig"}
+    description={pageData.seoDescription || ""}
+>
+    <main>
+        <PageSections
+            sections={sections}
+            faqs={faqs}
+            defaultTitle={pageData.seoTitle || "Concept"}
+        />
+    </main>
+</Layout>

@@ -1,0 +1,105 @@
+---
+interface Props {
+    content: any;
+    class?: string;
+}
+
+const { content, class: className = "" } = Astro.props;
+
+function renderInline(children: any[] = []): string {
+    return children
+        .map((node: any) => {
+            if (!node) return "";
+            if (node.type === "text" || typeof node.text === "string") {
+                let txt = String(node.text || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+                if (node.bold) txt = `<strong>${txt}</strong>`;
+                if (node.italic) txt = `<em>${txt}</em>`;
+                if (node.underline) txt = `<u>${txt}</u>`;
+                if (node.code) {
+                    txt = `<code class="rounded bg-black/10 px-1.5 py-0.5 text-[0.9em]">${txt}</code>`;
+                }
+                return txt;
+            }
+            if (node.type === "a" || node.url) {
+                const rawHref = String(node.url || "#");
+                const isButton =
+                    Boolean(node.isButton) ||
+                    rawHref.endsWith("#button") ||
+                    rawHref.endsWith("#btn");
+                const cleanHref = rawHref
+                    .replace(/#(button|btn)$/, "")
+                    .replace(/"/g, "&quot;");
+                let inner = renderInline(node.children || []);
+                if (inner.startsWith("[btn] ")) {
+                    inner = inner.replace(/^\[btn\]\s*/, "");
+                }
+                const cls = isButton
+                    ? "tk-btn tk-btn-pink mt-2 inline-flex"
+                    : "underline underline-offset-4 transition-colors hover:text-tk-pink";
+                return `<a href="${cleanHref}" class="${cls}">${inner}</a>`;
+            }
+            if (node.children) {
+                return renderInline(node.children);
+            }
+            return "";
+        })
+        .join("");
+}
+
+function renderBlocks(data: any): string {
+    if (!data) return "";
+    if (typeof data === "string") {
+        return data
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .map(
+                (p) =>
+                    `<p class="font-light leading-relaxed opacity-85">${p}</p>`,
+            )
+            .join("");
+    }
+
+    const children = Array.isArray(data.children)
+        ? data.children
+        : Array.isArray(data)
+          ? data
+          : [];
+
+    return children
+        .map((block: any) => {
+            if (!block) return "";
+            switch (block.type) {
+                case "p":
+                    return `<p class="font-light leading-relaxed opacity-85">${renderInline(block.children)}</p>`;
+                case "ul":
+                    return `<ul class="my-4 list-disc space-y-2 pl-6 font-light opacity-90">${renderBlocks({ children: block.children })}</ul>`;
+                case "ol":
+                    return `<ol class="my-4 list-decimal space-y-2 pl-6 font-light opacity-90">${renderBlocks({ children: block.children })}</ol>`;
+                case "li":
+                    return `<li>${renderInline(block.children?.[0]?.children ? block.children[0].children : block.children)}</li>`;
+                case "h2":
+                    return `<h2 class="mt-6 mb-3">${renderInline(block.children)}</h2>`;
+                case "h3":
+                    return `<h3 class="mt-5 mb-2">${renderInline(block.children)}</h3>`;
+                case "h4":
+                    return `<h4 class="mt-4 mb-2">${renderInline(block.children)}</h4>`;
+                case "blockquote":
+                    return `<blockquote class="my-4 border-l-2 border-tk-pink pl-4 italic opacity-90">${renderInline(block.children)}</blockquote>`;
+                default:
+                    if (block.children) {
+                        return renderInline(block.children);
+                    }
+                    return "";
+            }
+        })
+        .join("");
+}
+
+const html = renderBlocks(content);
+---
+
+{html && <div class={`tk-richtext space-y-4 ${className}`} set:html={html} />}
