@@ -1,0 +1,80 @@
+{
+  "seoTitle": "Over ons — Tweekoppig",
+  "seoDescription": "Wij zijn Floor en Takis, dé twee creategen achter de boutique Tweekoppig. Vanuit onze studio in Den Haag helpen wij marketingmanagers succesvol te worden.",
+  "sections": [
+    {
+      "achtergrond": "default",
+      "titel": "Over ons",
+      "titelTag": "h2",
+      "diamantje": false,
+      "introRich": "Wij zijn Floor en Takis, dé twee creategen achter [‘de boutique Tweekoppig’](https://tweekoppig.nl/verhalen/tha-boutique-flavour-dit-is-waarom-je-hem-wil-hebben/). Vanuit onze toffe studio in Den Haag helpen wij marketingmanagers succesvol te worden. Wij zijn een marketingbureau met de focus op strategisch toegepaste creativiteit. Vanuit onze kernwaarden – authenticiteit, creativiteit, vrijheid en avontuur – werken wij samen aan duurzame groei.\n",
+      "toonLinkedIn": true,
+      "linkedinLinks": [
+        {
+          "titel": "Floor – Createeg",
+          "subtekst": "Volg Floor op LinkedIn",
+          "url": "https://www.linkedin.com/in/floorvanwakeren/"
+        },
+        {
+          "titel": "Takis – Createeg",
+          "subtekst": "Volg Takis op LinkedIn",
+          "url": "https://www.linkedin.com/in/takistap/"
+        }
+      ],
+      "_template": "heroPage"
+    },
+    {
+      "achtergrond": "default",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2025/11/frionnet-20251024-1303-lr.jpg",
+      "alt": "Floor en Takis van Tweekoppig",
+      "_template": "imageContainer"
+    },
+    {
+      "achtergrond": "default",
+      "sectieTitel": "De kunst van creatieve strategie en strategische creativiteit",
+      "sectieTitelTag": "default",
+      "diamantje": true,
+      "positie": "rechts",
+      "kolomTitelTag": "default",
+      "kolom1Titel": "Waar Creativiteit en Strategie Samenkomen",
+      "kolom1Tekst": "Dat noemen wij creategie. En wij verstaan de kunst van creategie. Voor ons zijn creativiteit en strategie geen doel op zich. Combineer je ze? Dan kun je doordachte oplossingen ontwikkelen die daadwerkelijk werken. Oplossingen waarmee je duurzaam groeit. Waarmee je bouwt aan een waardevol en onderscheidend merk. Een merk dat opvalt.\n",
+      "kolom2Titel": "Onze missie",
+      "kolom2Tekst": "Het is onze missie om ondernemers en marketingmanagers te helpen de essentie van iedere uitdaging boven te halen. Samen werken we aan creatief-strategische concepten en stap voor stap aan jouw succes. We blijven dicht bij de kern en vertellen een authentiek verhaal.\n",
+      "_template": "splitDarkColumns"
+    },
+    {
+      "achtergrond": "lavender",
+      "positie": "fotoLinks",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/frionnet-20251024-1279-lr.jpg",
+      "alt": "Takis en Floor",
+      "afbeeldingWeergave": "vullend",
+      "afbeeldingRatio": "16:9",
+      "titel": "Zin om onze creatief-strategische samenwerking te voelen?",
+      "titelTag": "h3",
+      "diamantje": false,
+      "tekst": "Kom bij ons langs voor een gratis intake. Je vindt onze studio trouwens in Den Haag, waar de koffie altijd klaarstaat.\n",
+      "knopTekst": "Plan een gratis intake",
+      "knopLink": "#kennismaking",
+      "_template": "mediaSplit"
+    },
+    {
+      "achtergrond": "default",
+      "quote": "Jullie stellen me zulke andere vragen dan ik gewend ben van een marketing agency. Echt zo fijn!",
+      "quoteTag": "default",
+      "auteur": "- Nienke -",
+      "quoteKleur": "pink",
+      "_template": "quote"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "Plan jouw kennismaking",
+      "titelTag": "default",
+      "diamantje": false,
+      "tekst": "In 30 minuten helder of wij een match zijn.\n\nBenieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.\n\nGeen passend moment gevonden? Neem dan [contact](/contact/) met ons op.\n",
+      "disclaimerTitel": "",
+      "disclaimerTekst": "",
+      "calLink": "tweekoppig/kennismaking",
+      "_template": "appointmentCal"
+    }
+  ]
+}

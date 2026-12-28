@@ -8,13 +8,13 @@ const { titel, faqs = [] } = Astro.props;
 
 <section data-bg="white" class="tk-container tk-section">
     <div class="grid lg:grid-cols-12">
-        <div class="lg:col-span-10 lg:col-start-2">
+        <div class="lg:col-span-12">
             <h2 class="tk-heading-diamond tk-theme-adapt">{titel}</h2>
         </div>
     </div>
 
     <div class="mt-14 grid lg:grid-cols-12">
-        <div class="space-y-5 lg:col-span-8 lg:col-start-3">
+        <div class="space-y-5 lg:col-span-10">
             {faqs.map((faq) => {
                 const velden = faq.faqFields;
                 const tags = (velden?.dezeVraagGaatOver || []).filter(

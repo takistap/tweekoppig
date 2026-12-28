@@ -1,0 +1,72 @@
+{
+  "seoTitle": "Contact — Tweekoppig",
+  "seoDescription": "Plan een gratis intake, dan denken we met je mee en bepalen we of we een match zijn. Je bent van harte welkom in onze studio in Den Haag. Liever digitaal kennismaken? Dan komt er snel een Google Meet jouw kant op.",
+  "sections": [
+    {
+      "achtergrond": "default",
+      "titel": "Contact",
+      "titelTag": "h2",
+      "diamantje": false,
+      "introRich": "Jaaa je wil contact opnemen! Leuk. We staan altijd open voor een vrijblijvende kennismaking. Dan denken we meteen met je mee. Je bent van harte welkom in onze studio in Den Haag. Wij huren een toffe ruimte bij Bink36. Liever digitaal kennismaken? Dan komt er snel een Google Meet jouw kant op.\n",
+      "toonLinkedIn": true,
+      "linkedinLinks": [
+        {
+          "titel": "Takis – Createeg",
+          "subtekst": "DM Takis via LinkedIn",
+          "url": "https://www.linkedin.com/in/takistap/"
+        },
+        {
+          "titel": "Floor – Createeg",
+          "subtekst": "DM Floor via LinkedIn",
+          "url": "https://www.linkedin.com/in/floorvanwakeren/"
+        }
+      ],
+      "_template": "heroPage"
+    },
+    {
+      "achtergrond": "white",
+      "titel": "Wat kan je van ons verwachten?",
+      "titelTag": "h2",
+      "diamantje": true,
+      "stappen": [
+        {
+          "nummer": "01",
+          "titel": "Kennismaking",
+          "tekst": "In 30 minuten bepalen we of we een match zijn. Jij voelt ‘yes zij snappen me’ en wij voelen ‘yes we kunnen jou helpen’.\n"
+        },
+        {
+          "nummer": "02",
+          "titel": "Discoverysessie",
+          "tekst": "Een gegarandeerd ‘Aha-moment’. Jij loopt weg met helderheid over wie je bent, wat je wil en hoe je daar komt.\n"
+        },
+        {
+          "nummer": "03",
+          "titel": "Concept",
+          "tekst": "Jouw ‘Aha-moment’ vertaalt in een concept dat mensen in beweging brengt. Het is de basis van jouw merk en houvast voor alles wat je doet.\n"
+        },
+        {
+          "nummer": "04",
+          "titel": "Retainer",
+          "tekst": "Waarborg jouw helderheid in iedere stap. Met een retainer heb je exclusieve toegang tot onze kritische breinen.\n"
+        },
+        {
+          "nummer": "05",
+          "titel": "Creatieve output",
+          "tekst": "Beweeg mensen met de juiste creatieve output: video, fotografie, sterke copy of grafische materialen. Niet meer doen, maar de juiste dingen doen.\n"
+        }
+      ],
+      "toonKaart": true,
+      "kaartTitel": "Kom langs in onze boutique-studio",
+      "kaartTekst": "Binckhorstlaan 36 M341\n2516BE in Den Haag\n\n+31 (0) 6 58 91 32 59\n",
+      "_template": "numberedSteps"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "Wat heb je nodig?",
+      "titelTag": "default",
+      "intro": "Snel helderheid in je volgende stap?",
+      "tekst": "Of een partner die met je meegroeit? Wij denken strategisch en doen creatief. Zodat alles wat je laat zien, klopt bij wie je bent.\n\nEen concrete vraag? Stel hem hiernaast. Dan nemen we snel contact met je op.\n",
+      "_template": "contactForm"
+    }
+  ]
+}

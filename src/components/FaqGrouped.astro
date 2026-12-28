@@ -1,0 +1,237 @@
+---
+interface FaqItem {
+    question?: string;
+    vraag?: string;
+    answer?: string;
+    antwoord?: string;
+    categories?: string[];
+    themes?: string[];
+}
+
+interface Props {
+    faqs: FaqItem[];
+    volgorde?: string[];
+    kolommen?: number;
+    accordionScope?: "column" | "page";
+}
+
+interface FaqEntry {
+    vraag: string;
+    antwoord: string;
+}
+
+interface ThemeGroup {
+    thema: string;
+    items: FaqEntry[];
+}
+
+const {
+    faqs = [],
+    volgorde = [],
+    kolommen = 3,
+    accordionScope = "page",
+} = Astro.props;
+
+function getThemes(faq: FaqItem): string[] {
+    const raw = Array.isArray(faq.themes)
+        ? faq.themes
+        : Array.isArray(faq.categories)
+          ? faq.categories
+          : [];
+    const cleaned = raw.map((t) => String(t || "").trim()).filter(Boolean);
+    return cleaned.length > 0 ? cleaned : ["Overig"];
+}
+
+function getQuestion(faq: FaqItem): string {
+    return (faq.question || faq.vraag || "").trim();
+}
+
+function getAnswer(faq: FaqItem): string {
+    return (faq.answer || faq.antwoord || "").trim();
+}
+
+const groupedMap = new Map<string, FaqEntry[]>();
+
+for (const faq of faqs) {
+    const vraag = getQuestion(faq);
+    const antwoord = getAnswer(faq);
+    if (!vraag) continue;
+
+    for (const thema of getThemes(faq)) {
+        const list = groupedMap.get(thema) || [];
+        list.push({ vraag, antwoord });
+        groupedMap.set(thema, list);
+    }
+}
+
+const orderedThemes: string[] = [];
+const seen = new Set<string>();
+
+for (const t of volgorde) {
+    const key = String(t || "").trim();
+    if (key && groupedMap.has(key) && !seen.has(key)) {
+        orderedThemes.push(key);
+        seen.add(key);
+    }
+}
+
+for (const key of groupedMap.keys()) {
+    if (!seen.has(key)) {
+        orderedThemes.push(key);
+        seen.add(key);
+    }
+}
+
+const groups: ThemeGroup[] = orderedThemes
+    .map((thema) => ({
+        thema,
+        items: groupedMap.get(thema) || [],
+    }))
+    .filter((g) => g.items.length > 0);
+
+const colCount = kolommen === 2 ? 2 : kolommen === 4 ? 4 : 3;
+
+const columns: { weight: number; groups: ThemeGroup[] }[] = Array.from(
+    { length: colCount },
+    () => ({ weight: 0, groups: [] }),
+);
+
+for (const group of groups) {
+    let targetCol = columns[0];
+    for (const col of columns) {
+        if (col.weight < targetCol.weight) {
+            targetCol = col;
+        }
+    }
+    targetCol.groups.push(group);
+    targetCol.weight += group.items.length + 2;
+}
+
+const gridClass =
+    colCount === 2
+        ? "grid-cols-1 md:grid-cols-2"
+        : colCount === 4
+          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+          : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+---
+
+<section
+    class="tk-container py-12 lg:py-20"
+    data-faq-grouped
+    data-accordion-scope={accordionScope}
+>
+    {groups.length === 0 ? (
+        <p class="font-light opacity-75 tk-theme-adapt">
+            Er zijn nog geen veelgestelde vragen beschikbaar.
+        </p>
+    ) : (
+        <div
+            class={`grid items-start gap-x-10 gap-y-14 lg:gap-x-12 ${gridClass}`}
+        >
+            {columns.map((col) => (
+                <div class="tk-faq-theme-column min-w-0 space-y-14">
+                    {col.groups.map((group) => (
+                        <div class="tk-faq-theme-block">
+                            <h3 class="mb-6 tk-no-diamond tk-theme-adapt">
+                                {group.thema}
+                            </h3>
+
+                            <div class="space-y-4">
+                                {group.items.map((item) => (
+                                    <div class="tk-faq-item rounded-md border border-black/10 bg-white/80 text-tk-dark">
+                                        <button
+                                            type="button"
+                                            class="tk-faq-header flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                                            aria-expanded="false"
+                                        >
+                                            <span class="text-base font-normal leading-snug text-tk-dark">
+                                                {item.vraag}
+                                            </span>
+                                            <span
+                                                class="tk-faq-icon shrink-0 text-xl font-light text-tk-dark/70 transition-transform duration-200"
+                                                aria-hidden="true"
+                                            >
+                                                +
+                                            </span>
+                                        </button>
+                                        <div class="tk-faq-answer hidden border-t border-black/10 px-5 pb-5 pt-4">
+                                            <div
+                                                class="tk-prose text-sm font-light leading-relaxed text-tk-dark/85 lg:text-base"
+                                                set:html={item.antwoord}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    )}
+</section>
+
+<script>
+    function setFaqItemOpen(item: HTMLElement, open: boolean) {
+        const header = item.querySelector<HTMLButtonElement>(".tk-faq-header");
+        const answer = item.querySelector<HTMLElement>(".tk-faq-answer");
+        const icon = item.querySelector<HTMLElement>(".tk-faq-icon");
+        if (!header || !answer || !icon) return;
+
+        header.setAttribute("aria-expanded", String(open));
+        answer.classList.toggle("hidden", !open);
+        icon.textContent = open ? "−" : "+";
+    }
+
+    function initGroupedFaqAccordions() {
+        document
+            .querySelectorAll<HTMLElement>("[data-faq-grouped]")
+            .forEach((section) => {
+                const scope =
+                    section.dataset.accordionScope === "column"
+                        ? "column"
+                        : "page";
+
+                section
+                    .querySelectorAll<HTMLElement>(".tk-faq-item")
+                    .forEach((item) => {
+                        if (item.dataset.accordionBound === "true") return;
+                        item.dataset.accordionBound = "true";
+
+                        const header =
+                            item.querySelector<HTMLButtonElement>(
+                                ".tk-faq-header",
+                            );
+                        if (!header) return;
+
+                        header.addEventListener("click", () => {
+                            const isCurrentlyOpen =
+                                header.getAttribute("aria-expanded") === "true";
+
+                            const container =
+                                scope === "column"
+                                    ? item.closest<HTMLElement>(
+                                          ".tk-faq-theme-column",
+                                      ) || section
+                                    : document;
+
+                            if (!isCurrentlyOpen) {
+                                container
+                                    .querySelectorAll<HTMLElement>(
+                                        ".tk-faq-item",
+                                    )
+                                    .forEach((other) => {
+                                        if (other !== item)
+                                            setFaqItemOpen(other, false);
+                                    });
+                            }
+
+                            setFaqItemOpen(item, !isCurrentlyOpen);
+                        });
+                    });
+            });
+    }
+
+    initGroupedFaqAccordions();
+    document.addEventListener("astro:page-load", initGroupedFaqAccordions);
+</script>

@@ -173,8 +173,7 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
         <section class="tk-container pt-14 pb-12 lg:pt-20 lg:pb-16">
             <div class="grid items-start gap-10 lg:grid-cols-12">
                 <div class="lg:col-span-4">
-                    <!-- :before:hidden haalt het diamantje op de detail-H1 weg zoals gewenst -->
-                    <h1 class="text-3xl leading-[1.08] text-tk-dark before:hidden lg:text-[2.75rem]">
+                    <h1 class="tk-no-diamond text-3xl leading-[1.08] text-tk-dark lg:text-[2.75rem]">
                         {klantcase.title}
                     </h1>
 
@@ -353,7 +352,7 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
             )}
 
             {quoteTekst && (
-                <div class="mx-auto mt-20 max-w-[960px] px-6 text-center md:px-14">
+                <div class="mx-auto mt-28 max-w-[960px] px-6 text-center md:px-14 lg:mt-36">
                     <h2 class="tk-heading-quotes text-balance text-tk-dark">
                         {quoteTekst}
                     </h2>

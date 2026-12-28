@@ -1,0 +1,31 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageSections from "../../components/PageSections.astro";
+import { getAlleFaqs, getFaqsVoorPagina } from "../../lib/wp.js";
+import pageData from "../../../content/pages/veel-gestelde-vragen.json";
+
+const sections = pageData.sections || [];
+const hasFaqGrouped = sections.some((s: any) => s._template === "faqGrouped");
+const faqSec = sections.find((s: any) => s._template === "faqList");
+
+const [alleFaqs, faqs] = await Promise.all([
+    hasFaqGrouped ? getAlleFaqs() : Promise.resolve([]),
+    faqSec
+        ? getFaqsVoorPagina(faqSec.paginaUri || "/veel-gestelde-vragen/")
+        : Promise.resolve([]),
+]);
+---
+
+<Layout
+    title={pageData.seoTitle || "Veelgestelde vragen — Tweekoppig"}
+    description={pageData.seoDescription || ""}
+>
+    <main>
+        <PageSections
+            sections={sections}
+            faqs={faqs}
+            alleFaqs={alleFaqs}
+            defaultTitle={pageData.seoTitle || "Veelgestelde vragen"}
+        />
+    </main>
+</Layout>

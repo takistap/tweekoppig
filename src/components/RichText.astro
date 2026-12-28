@@ -6,6 +6,93 @@ interface Props {
 
 const { content, class: className = "" } = Astro.props;
 
+function parseInlineMarkdown(raw: string): string {
+    let txt = String(raw || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    // Links: [tekst](url) inclusief #button / #btn
+    txt = txt.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawHref) => {
+        const isButton =
+            rawHref.endsWith("#button") || rawHref.endsWith("#btn");
+        const cleanHref = rawHref
+            .replace(/#(button|btn)$/, "")
+            .replace(/"/g, "&quot;");
+        const cleanLabel = String(label).replace(/^\[btn\]\s*/, "");
+        const cls = isButton
+            ? "tk-btn tk-btn-pink mt-2 inline-flex"
+            : "underline underline-offset-4 transition-colors hover:text-tk-pink";
+        return `<a href="${cleanHref}" class="${cls}">${cleanLabel}</a>`;
+    });
+
+    // Vetgedrukt: **tekst** of __tekst__
+    txt = txt.replace(
+        /\*\*(.+?)\*\*/g,
+        '<strong class="font-bold">$1</strong>',
+    );
+    txt = txt.replace(/__(.+?)__/g, '<strong class="font-bold">$1</strong>');
+
+    // Doorgestreept: ~~tekst~~
+    txt = txt.replace(
+        /~~(.+?)~~/g,
+        '<s class="line-through opacity-70">$1</s>',
+    );
+
+    // Cursief: *tekst*
+    txt = txt.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "<em>$1</em>");
+
+    return txt;
+}
+
+function renderMarkdownString(raw: string): string {
+    return raw
+        .split(/\n\s*\n/)
+        .map((chunk) => chunk.trim())
+        .filter(Boolean)
+        .map((chunk) => {
+            const headingMatch = chunk.match(/^(#{2,6})\s+([\s\S]+)$/);
+            if (headingMatch) {
+                const level = headingMatch[1].length;
+                const inner = parseInlineMarkdown(headingMatch[2].trim());
+                return `<h${level} class="tk-no-diamond mt-6 mb-2">${inner}</h${level}>`;
+            }
+
+            const lines = chunk
+                .split("\n")
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+            if (lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l))) {
+                const items = lines
+                    .map(
+                        (l) =>
+                            `<li>${parseInlineMarkdown(l.replace(/^[-*]\s+/, ""))}</li>`,
+                    )
+                    .join("");
+                return `<ul class="my-4 list-disc space-y-2 pl-6 font-light opacity-90">${items}</ul>`;
+            }
+
+            if (lines.length > 0 && lines.every((l) => /^\d+\.\s+/.test(l))) {
+                const items = lines
+                    .map(
+                        (l) =>
+                            `<li>${parseInlineMarkdown(l.replace(/^\d+\.\s+/, ""))}</li>`,
+                    )
+                    .join("");
+                return `<ol class="my-4 list-decimal space-y-2 pl-6 font-light opacity-90">${items}</ol>`;
+            }
+
+            const inner = chunk
+                .split("\n")
+                .map((l) => parseInlineMarkdown(l.trim()))
+                .join("<br />");
+
+            return `<p class="font-light leading-relaxed opacity-85">${inner}</p>`;
+        })
+        .join("");
+}
+
 function renderInline(children: any[] = []): string {
     return children
         .map((node: any) => {
@@ -15,9 +102,13 @@ function renderInline(children: any[] = []): string {
                     .replace(/&/g, "&amp;")
                     .replace(/</g, "&lt;")
                     .replace(/>/g, "&gt;");
-                if (node.bold) txt = `<strong>${txt}</strong>`;
+                if (node.bold)
+                    txt = `<strong class="font-bold">${txt}</strong>`;
                 if (node.italic) txt = `<em>${txt}</em>`;
                 if (node.underline) txt = `<u>${txt}</u>`;
+                if (node.strikethrough) {
+                    txt = `<s class="line-through opacity-70">${txt}</s>`;
+                }
                 if (node.code) {
                     txt = `<code class="rounded bg-black/10 px-1.5 py-0.5 text-[0.9em]">${txt}</code>`;
                 }
@@ -52,15 +143,7 @@ function renderInline(children: any[] = []): string {
 function renderBlocks(data: any): string {
     if (!data) return "";
     if (typeof data === "string") {
-        return data
-            .split(/\n\s*\n/)
-            .map((p) => p.trim())
-            .filter(Boolean)
-            .map(
-                (p) =>
-                    `<p class="font-light leading-relaxed opacity-85">${p}</p>`,
-            )
-            .join("");
+        return renderMarkdownString(data);
     }
 
     const children = Array.isArray(data.children)
@@ -82,11 +165,15 @@ function renderBlocks(data: any): string {
                 case "li":
                     return `<li>${renderInline(block.children?.[0]?.children ? block.children[0].children : block.children)}</li>`;
                 case "h2":
-                    return `<h2 class="mt-6 mb-3">${renderInline(block.children)}</h2>`;
+                    return `<h2 class="tk-no-diamond mt-6 mb-3">${renderInline(block.children)}</h2>`;
                 case "h3":
-                    return `<h3 class="mt-5 mb-2">${renderInline(block.children)}</h3>`;
+                    return `<h3 class="tk-no-diamond mt-5 mb-2">${renderInline(block.children)}</h3>`;
                 case "h4":
-                    return `<h4 class="mt-4 mb-2">${renderInline(block.children)}</h4>`;
+                    return `<h4 class="tk-no-diamond mt-5 mb-2">${renderInline(block.children)}</h4>`;
+                case "h5":
+                    return `<h5 class="tk-no-diamond mt-4 mb-2">${renderInline(block.children)}</h5>`;
+                case "h6":
+                    return `<h6 class="tk-no-diamond mt-4 mb-2">${renderInline(block.children)}</h6>`;
                 case "blockquote":
                     return `<blockquote class="my-4 border-l-2 border-tk-pink pl-4 italic opacity-90">${renderInline(block.children)}</blockquote>`;
                 default:

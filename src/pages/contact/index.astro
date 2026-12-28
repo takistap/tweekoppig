@@ -1,0 +1,19 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageSections from "../../components/PageSections.astro";
+import pageData from "../../../content/pages/contact.json";
+
+const sections = pageData.sections || [];
+---
+
+<Layout
+    title={pageData.seoTitle || "Contact — Tweekoppig"}
+    description={pageData.seoDescription || ""}
+>
+    <main>
+        <PageSections
+            sections={sections}
+            defaultTitle={pageData.seoTitle || "Contact"}
+        />
+    </main>
+</Layout>

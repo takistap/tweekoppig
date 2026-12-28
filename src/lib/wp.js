@@ -4,11 +4,13 @@ const WP_GRAPHQL_URL = import.meta.env.WP_GRAPHQL_URL || 'https://tweekoppig.nl/
 const queryCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minuten
 
-export async function fetchWP(query, variables = {}) {
+export async function fetchWP(query, variables = {}, options = {}) {
+  const { bypassCache = false } = options;
   const cacheKey = JSON.stringify({ query, variables });
   const cached = queryCache.get(cacheKey);
+  const skipCache = bypassCache || import.meta.env.WP_SKIP_CACHE === '1';
 
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+  if (!skipCache && cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data;
   }
 
@@ -29,6 +31,10 @@ export async function fetchWP(query, variables = {}) {
 
   queryCache.set(cacheKey, { data: json.data, timestamp: Date.now() });
   return json.data;
+}
+
+export function clearWpCache() {
+  queryCache.clear();
 }
 
 const KLANTCASE_CARD_FIELDS = `
@@ -117,11 +123,12 @@ export async function getAlleKlantquotes(existingCases = null) {
   return quotes;
 }
 
-export async function getFaqsVoorPagina(paginaUri = '/') {
+export async function getAlleFaqs(options = {}) {
   try {
-    const data = await fetchWP(`
-      query GetFaqs {
-        fAQS(first: 100) {
+    const data = await fetchWP(
+      `
+      query GetAlleFaqs {
+        fAQS(first: 200) {
           nodes {
             title
             faqFields {
@@ -141,9 +148,21 @@ export async function getFaqsVoorPagina(paginaUri = '/') {
           }
         }
       }
-    `);
+    `,
+      {},
+      options
+    );
 
-    const alleFaqs = data?.fAQS?.nodes || [];
+    return data?.fAQS?.nodes || [];
+  } catch (e) {
+    console.warn('Alle FAQ query fout:', e.message);
+    return [];
+  }
+}
+
+export async function getFaqsVoorPagina(paginaUri = '/') {
+  try {
+    const alleFaqs = await getAlleFaqs();
     const targetClean = paginaUri.replace(/^\/|\/$/g, '');
 
     return alleFaqs.filter((faq) => {

@@ -236,11 +236,42 @@ body[data-theme="dark"] .tk-theme-adapt {
   color: #F6F6F6;
 }
 
-/* Behoud eventuele expliciete .tk-heading-diamond class compatibel */
+/* Expliciet diamantje (werkt ook op H3, H4 en H5 wanneer aangezet in Tina) */
 .tk-heading-diamond {
   position: relative;
   display: inline-block;
   z-index: 1;
+}
+
+.tk-heading-diamond::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: -10px;
+  width: 90px;
+  height: 90px;
+  background: url('https://tweekoppig.nl/wp-content/uploads/2026/01/Diamand.svg') no-repeat center / contain;
+  z-index: -1;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+  .tk-heading-diamond::before {
+    width: 80px;
+    height: 80px;
+    top: -15px;
+    left: -22px;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-heading-diamond::before {
+    width: 60px;
+    height: 60px;
+    top: -10px;
+    left: -15px;
+  }
 }
 
 /* --- ROZE QUOTE ICONEN LINKS- & RECHTSBOVEN (.tk-heading-quotes) --- */
@@ -465,8 +496,8 @@ body[data-theme="dark"] .tk-dark-box {
   color: var(--color-tk-dark);
 }
 
-.tk-no-diamond::before,
-.tk-no-diamond::after {
+.tk-no-diamond:not(.tk-heading-quotes)::before,
+.tk-no-diamond:not(.tk-heading-quotes)::after {
   content: none !important;
   display: none !important;
 }

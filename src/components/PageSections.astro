@@ -1,15 +1,30 @@
 ---
+import HeroCarousel from "./HeroCarousel.astro";
+import KlantcaseCard from "./KlantcaseCard.astro";
 import ContactForm from "./ContactForm.astro";
+import AppointmentCal from "./AppointmentCal.astro";
+import DiamondList from "./DiamondList.astro";
 import FaqAccordion from "./FaqAccordion.astro";
 import RichText from "./RichText.astro";
+import FaqGrouped from "./FaqGrouped.astro";
 
 interface Props {
     sections: any[];
     faqs?: any[];
+    alleFaqs?: any[];
+    klantcases?: any[];
+    uitgelichteCases?: any[];
     defaultTitle?: string;
 }
 
-const { sections = [], faqs = [], defaultTitle = "" } = Astro.props;
+const {
+    sections = [],
+    faqs = [],
+    alleFaqs = [],
+    klantcases = [],
+    uitgelichteCases = [],
+    defaultTitle = "",
+} = Astro.props;
 
 type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5";
 
@@ -29,27 +44,6 @@ function resolveHeadingTag(
     return fallback;
 }
 
-function getHeadingSizeClass(
-    tag: HeadingLevel,
-    selectedOverride?: string,
-): string {
-    if (!selectedOverride || selectedOverride === "default") {
-        return "";
-    }
-    switch (tag) {
-        case "h1":
-            return "text-3xl leading-[1.08] lg:text-[2.75rem]";
-        case "h2":
-            return "text-2xl leading-[1.15] lg:text-[2.25rem]";
-        case "h3":
-            return "text-xl leading-snug lg:text-[1.75rem]";
-        case "h4":
-            return "text-lg leading-snug lg:text-[1.35rem]";
-        case "h5":
-            return "text-base font-medium leading-snug lg:text-lg";
-    }
-}
-
 function resolveUrl(primary: unknown, fallback: unknown): string {
     const p = typeof primary === "string" ? primary.trim() : "";
     if (p) return p;
@@ -67,41 +61,97 @@ function resolveUrl(primary: unknown, fallback: unknown): string {
 function getSectionBg(achtergrond: string | undefined) {
     switch (achtergrond) {
         case "lavender":
-            return {
-                dataBg: "lavender",
-                adaptClass: "tk-theme-adapt",
-            };
+            return { dataBg: "lavender", adaptClass: "tk-theme-adapt" };
         case "gray":
-            return {
-                dataBg: "gray",
-                adaptClass: "tk-theme-adapt",
-            };
+            return { dataBg: "gray", adaptClass: "tk-theme-adapt" };
         case "white":
-            return {
-                dataBg: "white",
-                adaptClass: "tk-theme-adapt",
-            };
+            return { dataBg: "white", adaptClass: "tk-theme-adapt" };
         case "dark":
-            return {
-                dataBg: "dark",
-                adaptClass: "tk-theme-adapt",
-            };
+            return { dataBg: "dark", adaptClass: "tk-theme-adapt" };
         default:
-            return {
-                dataBg: undefined,
-                adaptClass: "tk-theme-adapt",
-            };
+            return { dataBg: undefined, adaptClass: "tk-theme-adapt" };
     }
 }
+
+function getAspectRatioClass(ratio: string | undefined): string {
+    switch (ratio) {
+        case "1:1":
+            return "aspect-square";
+        case "16:9":
+            return "aspect-video";
+        case "4:5":
+            return "aspect-[4/5]";
+        case "3:2":
+            return "aspect-[3/2]";
+        default:
+            return "";
+    }
+}
+
+function normalizeFaqsForGrouped(rawFaqs: any[] = []) {
+    return rawFaqs
+        .map((faq: any) => {
+            const fields = faq?.faqFields || {};
+            const rawThemes =
+                fields.dezeVraagGaatOver ??
+                faq?.themes ??
+                faq?.categories ??
+                [];
+            const themes = Array.isArray(rawThemes)
+                ? rawThemes
+                : typeof rawThemes === "string" && rawThemes.trim()
+                  ? [rawThemes.trim()]
+                  : [];
+
+            return {
+                vraag:
+                    fields.deVraag ||
+                    faq?.question ||
+                    faq?.vraag ||
+                    faq?.title ||
+                    "",
+                antwoord:
+                    fields.hetAntwoord || faq?.answer || faq?.antwoord || "",
+                themes,
+            };
+        })
+        .filter((item) => Boolean(String(item.vraag || "").trim()));
+}
+
+const dienstLinkMap: Record<string, string> = {
+    Merkverhaal: "/klantcases/?expertise=Strategie",
+    Conceptontwikkeling: "/klantcases/?expertise=Concept",
+    Marketing: "/klantcases/?expertise=Marketing",
+    Video: "/klantcases/?expertise=Videografie",
+    "Interactieve video": "/klantcases/?expertise=Interactieve+video",
+    Website: "/klantcases/?expertise=Web",
+    Fotografie: "/klantcases/?expertise=Fotografie",
+};
 ---
 
 {sections.map((sec: any) => {
     const secBg = getSectionBg(sec.achtergrond);
 
     switch (sec._template) {
-        case "pageHeader": {
+        // 1. HERO CAROUSEL
+        case "heroCarousel": {
+            if (sec.toonCarrousel === false) return null;
+            return (
+                <div data-bg={secBg.dataBg}>
+                    <HeroCarousel cases={uitgelichteCases} />
+                </div>
+            );
+        }
+
+        // 2. HERO PAGE (Paginatitel & intro + optionele LinkedIn-kaarten)
+        case "heroPage": {
             const showDiamond = Boolean(sec.diamantje);
             const Tag = resolveHeadingTag(sec.titelTag, "h1");
+            const showLinkedIn =
+                Boolean(sec.toonLinkedIn) &&
+                Array.isArray(sec.linkedinLinks) &&
+                sec.linkedinLinks.length > 0;
+
             return (
                 <section
                     data-bg={secBg.dataBg}
@@ -111,7 +161,7 @@ function getSectionBg(achtergrond: string | undefined) {
                         <div class="grid items-start gap-8 lg:grid-cols-12">
                             <div class="lg:col-span-4">
                                 <Tag
-                                    class={`${getHeadingSizeClass(Tag, sec.titelTag)} ${secBg.adaptClass} ${
+                                    class={`${secBg.adaptClass} ${
                                         showDiamond
                                             ? "tk-heading-diamond"
                                             : "tk-no-diamond"
@@ -120,10 +170,304 @@ function getSectionBg(achtergrond: string | undefined) {
                                     {sec.titel}
                                 </Tag>
                             </div>
-                            <div class="lg:col-span-5">
+                            <div
+                                class={
+                                    showLinkedIn
+                                        ? "lg:col-span-5"
+                                        : "lg:col-span-6"
+                                }
+                            >
                                 <RichText
                                     content={sec.introRich ?? sec.intro}
                                     class={`text-base lg:text-lg ${secBg.adaptClass}`}
+                                />
+                            </div>
+                            {showLinkedIn && (
+                                <div class="flex flex-col gap-5 lg:col-span-3 lg:items-end">
+                                    {sec.linkedinLinks.map((item: any) => (
+                                        <a
+                                            href={item.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={
+                                                item.subtekst ||
+                                                item.titel ||
+                                                "LinkedIn"
+                                            }
+                                            class="group flex items-center gap-3.5 text-left transition-opacity hover:opacity-80"
+                                        >
+                                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[5px] bg-tk-dark text-white transition-colors group-hover:bg-tk-pink">
+                                                <svg
+                                                    viewBox="0 0 448 512"
+                                                    fill="currentColor"
+                                                    class="h-5 w-5"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z" />
+                                                </svg>
+                                            </span>
+                                            <span class="leading-tight">
+                                                {item.titel && (
+                                                    <span class="block font-heading text-sm font-normal text-tk-muted">
+                                                        {item.titel}
+                                                    </span>
+                                                )}
+                                                {item.subtekst && (
+                                                    <span
+                                                        class={`block text-sm font-light ${secBg.adaptClass}`}
+                                                    >
+                                                        {item.subtekst}
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // 3. INTRO SERVICES (Wie zijn wij & dienstenlijst)
+        case "introServices": {
+            const TitelTag = resolveHeadingTag(sec.titelTag, "h1");
+            const Kol1Tag = resolveHeadingTag(sec.kolom1TitelTag, "h5");
+            const Kol2Tag = resolveHeadingTag(sec.kolom2TitelTag, "h5");
+            const HelpenTag = resolveHeadingTag(sec.helpenTitelTag, "h3");
+            const showDiamond = Boolean(sec.diamantje);
+            const ctaText = sec.knopTekst || "Plan een kennismaking";
+            const ctaHref = sec.knopLink || "#kennismaking";
+
+            return (
+                <section data-bg={secBg.dataBg} class="tk-container tk-section">
+                    <div class="grid gap-10 lg:grid-cols-12">
+                        <div class="lg:col-span-4">
+                            <TitelTag
+                                class={`${secBg.adaptClass} ${
+                                    showDiamond
+                                        ? "tk-heading-diamond"
+                                        : "tk-no-diamond"
+                                }`}
+                            >
+                                {sec.titel}
+                            </TitelTag>
+                        </div>
+
+                        <div class="tk-dark-box grid gap-10 p-10 shadow-sm md:grid-cols-2 lg:col-span-8 lg:p-12">
+                            <div>
+                                {sec.kolom1Titel && (
+                                    <Kol1Tag class="tk-no-diamond text-tk-pink">
+                                        {sec.kolom1Titel}
+                                    </Kol1Tag>
+                                )}
+                                <RichText
+                                    content={sec.kolom1Tekst}
+                                    class="mt-4"
+                                />
+                            </div>
+                            <div>
+                                {sec.kolom2Titel && (
+                                    <Kol2Tag class="tk-no-diamond text-tk-pink">
+                                        {sec.kolom2Titel}
+                                    </Kol2Tag>
+                                )}
+                                <RichText
+                                    content={sec.kolom2Tekst}
+                                    class="mt-4"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {(sec.helpenTitel ||
+                        (sec.diensten && sec.diensten.length > 0)) && (
+                        <div class="mt-28 grid items-start gap-10 lg:grid-cols-12">
+                            <div class="lg:col-span-3 lg:col-start-5">
+                                {sec.helpenTitel && (
+                                    <HelpenTag
+                                        class={`tk-no-diamond ${secBg.adaptClass}`}
+                                    >
+                                        {sec.helpenTitel}
+                                    </HelpenTag>
+                                )}
+                                {ctaText && (
+                                    <a href={ctaHref} class="mt-6 tk-btn">
+                                        {ctaText}
+                                    </a>
+                                )}
+                            </div>
+                            <ul class="tk-list-styled lg:col-span-4 lg:col-start-9">
+                                {(sec.diensten || []).map((dienst: string) => {
+                                    const href = dienstLinkMap[dienst];
+                                    return (
+                                        <li class={secBg.adaptClass}>
+                                            {href ? (
+                                                <a
+                                                    href={href}
+                                                    class="transition-colors hover:text-tk-pink"
+                                                >
+                                                    {dienst}
+                                                </a>
+                                            ) : (
+                                                dienst
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    )}
+                </section>
+            );
+        }
+
+        // 4. SPLIT DARK COLUMNS (Titel naast donker 2-koloms vlak)
+        case "splitDarkColumns": {
+            const isBoxLeft = sec.positie === "links";
+            const showDiamond = Boolean(sec.diamantje);
+            const Tag = resolveHeadingTag(sec.sectieTitelTag, "h2");
+            const KolTag = resolveHeadingTag(sec.kolomTitelTag, "h4");
+
+            return (
+                <section data-bg={secBg.dataBg} class="tk-section">
+                    <div class="tk-container">
+                        <div class="grid items-start gap-12 lg:grid-cols-12">
+                            <div
+                                class={`lg:col-span-4 ${
+                                    isBoxLeft
+                                        ? "lg:order-2 lg:col-start-9"
+                                        : "lg:order-1"
+                                }`}
+                            >
+                                {sec.sectieTitel && (
+                                    <Tag
+                                        class={`${secBg.adaptClass} ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.sectieTitel}
+                                    </Tag>
+                                )}
+                            </div>
+
+                            <div
+                                class={`tk-dark-box grid grid-cols-1 gap-10 p-10 md:grid-cols-2 lg:col-span-8 lg:p-12 ${
+                                    isBoxLeft ? "lg:order-1" : "lg:order-2"
+                                }`}
+                            >
+                                <div>
+                                    {sec.kolom1Titel && (
+                                        <KolTag class="tk-no-diamond text-tk-pink">
+                                            {sec.kolom1Titel}
+                                        </KolTag>
+                                    )}
+                                    <RichText
+                                        content={sec.kolom1Tekst}
+                                        class="mt-4"
+                                    />
+                                </div>
+
+                                <div>
+                                    {sec.kolom2Titel && (
+                                        <KolTag class="tk-no-diamond text-tk-pink">
+                                            {sec.kolom2Titel}
+                                        </KolTag>
+                                    )}
+                                    <RichText
+                                        content={sec.kolom2Tekst}
+                                        class="mt-4"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // 5. CTA DARK CARD (Optionele sectiekop + Tekst/Diamantlijst/CTA links & Donkere kaart rechts)
+        case "ctaDarkCard": {
+            const SectieTag = resolveHeadingTag(sec.sectieTitelTag, "h2");
+            const showDiamond =
+                sec.diamantje !== undefined ? Boolean(sec.diamantje) : true;
+            const defaultLeftTag: HeadingLevel = sec.sectieTitel ? "h4" : "h3";
+            const Tag = resolveHeadingTag(sec.titelTag, defaultLeftTag);
+            const BlokTag = resolveHeadingTag(sec.blokTitelTag, "h4");
+            const hasList =
+                Array.isArray(sec.diamantLijst) && sec.diamantLijst.length > 0;
+
+            return (
+                <section data-bg={secBg.dataBg} class="tk-section">
+                    <div class="tk-container">
+                        {sec.sectieTitel && (
+                            <div class="mb-14 grid lg:grid-cols-12">
+                                <div class="lg:col-span-8">
+                                    <SectieTag
+                                        class={`${secBg.adaptClass} ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.sectieTitel}
+                                    </SectieTag>
+                                </div>
+                            </div>
+                        )}
+
+                        <div class="grid items-start gap-12 lg:grid-cols-12">
+                            <div class="lg:col-span-5">
+                                {sec.titel && (
+                                    <Tag
+                                        class={`tk-no-diamond ${secBg.adaptClass}`}
+                                    >
+                                        {sec.titel}
+                                    </Tag>
+                                )}
+                                {sec.tekst && (
+                                    <RichText
+                                        content={sec.tekst}
+                                        class={`${sec.titel ? "mt-5" : ""} ${secBg.adaptClass}`}
+                                    />
+                                )}
+                                {hasList && (
+                                    <DiamondList
+                                        items={sec.diamantLijst}
+                                        class={`${sec.titel || sec.tekst ? "mt-6" : ""} ${secBg.adaptClass}`}
+                                    />
+                                )}
+                                {sec.afsluitRegel && (
+                                    <p
+                                        class={`mt-6 font-normal ${secBg.adaptClass}`}
+                                    >
+                                        {sec.afsluitRegel}
+                                    </p>
+                                )}
+                                {sec.knopTekst && sec.knopLink && (
+                                    <div class="mt-8">
+                                        <a
+                                            href={sec.knopLink}
+                                            class="tk-btn tk-btn-pink"
+                                        >
+                                            {sec.knopTekst}
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div class="tk-dark-box p-10 lg:col-span-6 lg:col-start-7 lg:p-12">
+                                {sec.blokTitel && (
+                                    <BlokTag class="tk-no-diamond leading-snug text-tk-pink">
+                                        {sec.blokTitel}
+                                    </BlokTag>
+                                )}
+                                <RichText
+                                    content={sec.blokTekst}
+                                    class="mt-4"
                                 />
                             </div>
                         </div>
@@ -132,29 +476,8 @@ function getSectionBg(achtergrond: string | undefined) {
             );
         }
 
-        case "containerImage": {
-            const imgUrl = resolveUrl(sec.wpMediaUrl, sec.afbeelding);
-            return (
-                <section data-bg={secBg.dataBg} class="py-6 lg:py-10">
-                    <div class="tk-container">
-                        {imgUrl && (
-                            <div class="overflow-hidden bg-black/5">
-                                <img
-                                    src={imgUrl}
-                                    alt={
-                                        sec.alt || defaultTitle || "Afbeelding"
-                                    }
-                                    class="h-auto w-full object-cover"
-                                    loading="eager"
-                                />
-                            </div>
-                        )}
-                    </div>
-                </section>
-            );
-        }
-
-        case "threeColumnFeatures": {
+        // 6. ICON COLUMNS (Drie kolommen met icoon)
+        case "iconColumns": {
             const showDiamond = Boolean(sec.diamantje);
             const Tag = resolveHeadingTag(sec.titelTag, "h2");
             const ItemTag = resolveHeadingTag(sec.itemTitelTag, "h4");
@@ -165,7 +488,7 @@ function getSectionBg(achtergrond: string | undefined) {
                         <div class="grid lg:grid-cols-12">
                             <div class="lg:col-span-12">
                                 <Tag
-                                    class={`${getHeadingSizeClass(Tag, sec.titelTag)} ${secBg.adaptClass} ${
+                                    class={`${secBg.adaptClass} ${
                                         showDiamond
                                             ? "tk-heading-diamond"
                                             : "tk-no-diamond"
@@ -200,7 +523,7 @@ function getSectionBg(achtergrond: string | undefined) {
                                         )}
                                         {item.titel && (
                                             <ItemTag
-                                                class={`${getHeadingSizeClass(ItemTag, sec.itemTitelTag)} ${secBg.adaptClass}`}
+                                                class={`tk-no-diamond ${secBg.adaptClass}`}
                                             >
                                                 {item.titel}
                                             </ItemTag>
@@ -218,143 +541,25 @@ function getSectionBg(achtergrond: string | undefined) {
             );
         }
 
-        case "titleTextDarkBox": {
-            const isBoxLeft = sec.positie === "links";
-            const showDiamond = Boolean(sec.diamantje);
-            const Tag = resolveHeadingTag(sec.sectieTitelTag, "h2");
-            const KolTag = resolveHeadingTag(sec.kolomTitelTag, "h4");
-
-            return (
-                <section data-bg={secBg.dataBg} class="tk-section">
-                    <div class="tk-container">
-                        <div class="grid items-start gap-12 lg:grid-cols-12">
-                            <div
-                                class={`lg:col-span-4 ${
-                                    isBoxLeft
-                                        ? "lg:order-2 lg:col-start-9"
-                                        : "lg:order-1"
-                                }`}
-                            >
-                                {sec.sectieTitel && (
-                                    <Tag
-                                        class={`${getHeadingSizeClass(Tag, sec.sectieTitelTag)} ${secBg.adaptClass} ${
-                                            showDiamond
-                                                ? "tk-heading-diamond"
-                                                : "tk-no-diamond"
-                                        }`}
-                                    >
-                                        {sec.sectieTitel}
-                                    </Tag>
-                                )}
-                            </div>
-
-                            <div
-                                class={`tk-dark-box grid grid-cols-1 gap-10 p-10 md:grid-cols-2 lg:col-span-8 lg:p-12 ${
-                                    isBoxLeft ? "lg:order-1" : "lg:order-2"
-                                }`}
-                            >
-                                <div>
-                                    {sec.kolom1Titel && (
-                                        <KolTag
-                                            class={`${getHeadingSizeClass(KolTag, sec.kolomTitelTag)} text-tk-pink`}
-                                        >
-                                            {sec.kolom1Titel}
-                                        </KolTag>
-                                    )}
-                                    <RichText
-                                        content={sec.kolom1Tekst}
-                                        class="mt-4"
-                                    />
-                                </div>
-
-                                <div>
-                                    {sec.kolom2Titel && (
-                                        <KolTag
-                                            class={`${getHeadingSizeClass(KolTag, sec.kolomTitelTag)} text-tk-pink`}
-                                        >
-                                            {sec.kolom2Titel}
-                                        </KolTag>
-                                    )}
-                                    <RichText
-                                        content={sec.kolom2Tekst}
-                                        class="mt-4"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            );
-        }
-
-        case "ctaDarkBox": {
-            const Tag = resolveHeadingTag(sec.titelTag, "h3");
-            const BlokTag = resolveHeadingTag(sec.blokTitelTag, "h4");
-
-            return (
-                <section data-bg={secBg.dataBg} class="tk-section">
-                    <div class="tk-container">
-                        <div class="grid items-start gap-12 lg:grid-cols-12">
-                            <div class="lg:col-span-5 lg:col-start-2">
-                                {sec.titel && (
-                                    <Tag
-                                        class={`${getHeadingSizeClass(Tag, sec.titelTag)} ${secBg.adaptClass}`}
-                                    >
-                                        {sec.titel}
-                                    </Tag>
-                                )}
-                                <RichText
-                                    content={sec.tekst}
-                                    class={`mt-5 ${secBg.adaptClass}`}
-                                />
-                                {sec.afsluitRegel && (
-                                    <p
-                                        class={`mt-6 font-normal ${secBg.adaptClass}`}
-                                    >
-                                        {sec.afsluitRegel}
-                                    </p>
-                                )}
-                                {sec.knopTekst && sec.knopLink && (
-                                    <div class="mt-6">
-                                        <a
-                                            href={sec.knopLink}
-                                            class="tk-btn tk-btn-pink"
-                                        >
-                                            {sec.knopTekst}
-                                        </a>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div class="tk-dark-box p-10 lg:col-span-4 lg:col-start-8 lg:p-12">
-                                {sec.blokTitel && (
-                                    <BlokTag
-                                        class={`${getHeadingSizeClass(BlokTag, sec.blokTitelTag)} text-tk-pink`}
-                                    >
-                                        {sec.blokTitel}
-                                    </BlokTag>
-                                )}
-                                <RichText
-                                    content={sec.blokTekst}
-                                    class="mt-4"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            );
-        }
-
-        case "stepsDarkSection": {
+        // 7. NUMBERED STEPS (Stappenplan + optionele contrastkaart)
+        case "numberedSteps": {
             const Tag = resolveHeadingTag(sec.titelTag, "h2");
+            const StapTag = resolveHeadingTag(sec.stapTitelTag, "h4");
+            const KaartTag = resolveHeadingTag(sec.kaartTitelTag, "h4");
+            const showDiamond =
+                sec.diamantje !== undefined ? Boolean(sec.diamantje) : true;
 
             return (
                 <section data-bg={secBg.dataBg ?? "dark"} class="tk-section">
                     <div class="tk-container">
                         <div class="grid lg:grid-cols-12">
-                            <div class="lg:col-span-7 lg:col-start-2">
+                            <div class="lg:col-span-8">
                                 <Tag
-                                    class={`${getHeadingSizeClass(Tag, sec.titelTag)} ${secBg.adaptClass}`}
+                                    class={`${secBg.adaptClass} ${
+                                        showDiamond
+                                            ? "tk-heading-diamond"
+                                            : "tk-no-diamond"
+                                    }`}
                                 >
                                     {sec.titel}
                                 </Tag>
@@ -362,8 +567,11 @@ function getSectionBg(achtergrond: string | undefined) {
                         </div>
 
                         <div class="mt-20 grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                            {(sec.stappen || []).map((stap: any) => (
-                                <div class="reveal-item flex translate-y-6 flex-col justify-between opacity-0 transition-all duration-700">
+                            {(sec.stappen || []).map((stap: any, i: number) => (
+                                <div
+                                    class="reveal-item flex translate-y-6 flex-col justify-between opacity-0 transition-all duration-700"
+                                    style={`transition-delay: ${i * 80}ms`}
+                                >
                                     <div>
                                         <div class="flex items-baseline gap-4">
                                             {stap.nummer && (
@@ -373,9 +581,11 @@ function getSectionBg(achtergrond: string | undefined) {
                                                     {stap.nummer}
                                                 </span>
                                             )}
-                                            <h4 class={secBg.adaptClass}>
+                                            <StapTag
+                                                class={`tk-no-diamond ${secBg.adaptClass}`}
+                                            >
                                                 {stap.titel}
-                                            </h4>
+                                            </StapTag>
                                         </div>
                                         <RichText
                                             content={stap.tekst}
@@ -400,9 +610,9 @@ function getSectionBg(achtergrond: string | undefined) {
                                 <div class="reveal-item flex translate-y-6 flex-col justify-between bg-[#F6F6F6] p-10 text-tk-dark opacity-0 shadow-sm transition-all duration-700">
                                     <div>
                                         {sec.kaartTitel && (
-                                            <h4 class="text-tk-pink">
+                                            <KaartTag class="tk-no-diamond text-tk-pink">
                                                 {sec.kaartTitel}
-                                            </h4>
+                                            </KaartTag>
                                         )}
                                         <RichText
                                             content={sec.kaartTekst}
@@ -417,7 +627,8 @@ function getSectionBg(achtergrond: string | undefined) {
             );
         }
 
-        case "quoteBlock": {
+        // 8. QUOTE
+        case "quote": {
             const Tag = resolveHeadingTag(sec.quoteTag, "h2");
 
             return (
@@ -444,48 +655,125 @@ function getSectionBg(achtergrond: string | undefined) {
             );
         }
 
-        case "mediaTextSplit": {
+        // 9. IMAGE CONTAINER
+        case "imageContainer": {
+            const imgUrl = resolveUrl(sec.wpMediaUrl, sec.afbeelding);
+            return (
+                <section data-bg={secBg.dataBg} class="py-6 lg:py-10">
+                    <div class="tk-container">
+                        {imgUrl && (
+                            <div class="overflow-hidden bg-black/5">
+                                <img
+                                    src={imgUrl}
+                                    alt={
+                                        sec.alt || defaultTitle || "Afbeelding"
+                                    }
+                                    class="h-auto w-full object-cover"
+                                    loading="eager"
+                                />
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        }
+
+        // 10. MEDIA SPLIT (50/50 Foto & Tekst + optionele diamantlijst & knop)
+        case "mediaSplit": {
             const isReversed = sec.positie === "fotoRechts";
             const imgUrl = resolveUrl(sec.wpMediaUrl, sec.afbeelding);
-            const Tag = resolveHeadingTag(sec.titelTag, "h3");
+            const Tag = resolveHeadingTag(sec.titelTag, "h2");
+            const showDiamond = Boolean(sec.diamantje);
+            const hasList =
+                Array.isArray(sec.diamantLijst) && sec.diamantLijst.length > 0;
+
+            const isFill = sec.afbeeldingWeergave === "vullend";
+            const ratioClass = getAspectRatioClass(sec.afbeeldingRatio);
+
+            const gridAlignClass = ratioClass
+                ? "items-center"
+                : "items-stretch";
+
+            const mediaWrapperClass = ratioClass
+                ? [
+                      "w-full overflow-hidden",
+                      ratioClass,
+                      isFill ? "bg-black/5" : "",
+                      isReversed ? "lg:order-2" : "lg:order-1",
+                  ]
+                      .filter(Boolean)
+                      .join(" ")
+                : [
+                      "w-full overflow-hidden lg:relative lg:h-full",
+                      isFill ? "bg-black/5 min-h-[280px]" : "",
+                      isReversed ? "lg:order-2" : "lg:order-1",
+                  ]
+                      .filter(Boolean)
+                      .join(" ");
+
+            const imgClass = ratioClass
+                ? `h-full w-full ${isFill ? "object-cover" : "object-contain"}`
+                : isFill
+                  ? "h-full w-full object-cover lg:absolute lg:inset-0"
+                  : "block h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:w-full lg:object-contain";
 
             return (
                 <section data-bg={secBg.dataBg} class="w-full py-16 lg:py-24">
-                    <div class="grid w-full grid-cols-1 items-center lg:grid-cols-2">
+                    <div
+                        class={`grid w-full grid-cols-1 ${gridAlignClass} lg:grid-cols-2`}
+                    >
                         {imgUrl && (
-                            <div
-                                class={`h-full w-full overflow-hidden bg-black/5 ${
-                                    isReversed ? "lg:order-2" : "lg:order-1"
-                                }`}
-                            >
+                            <div class={mediaWrapperClass}>
                                 <img
                                     src={imgUrl}
                                     alt={sec.alt || sec.titel || ""}
-                                    class="h-full max-h-[680px] w-full object-cover"
+                                    class={imgClass}
                                     loading="lazy"
                                 />
                             </div>
                         )}
 
                         <div
-                            class={`px-6 py-12 sm:px-12 lg:py-16 ${
+                            class={`flex items-center px-6 py-12 sm:px-12 lg:py-16 ${
                                 isReversed
-                                    ? "lg:order-1 lg:pr-16 xl:pl-[max(2rem,calc((100vw-1550px)/2+2rem))]"
+                                    ? "lg:order-1 lg:justify-end lg:pr-16 xl:pl-[max(2rem,calc((100vw-1550px)/2+2rem))]"
                                     : "lg:order-2 lg:pl-16 xl:pr-[max(2rem,calc((100vw-1550px)/2+2rem))]"
                             }`}
                         >
-                            <div class="max-w-[640px]">
+                            <div class="w-full max-w-[640px]">
                                 {sec.titel && (
                                     <Tag
-                                        class={`${getHeadingSizeClass(Tag, sec.titelTag)} ${secBg.adaptClass}`}
+                                        class={`${secBg.adaptClass} ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
                                     >
                                         {sec.titel}
                                     </Tag>
                                 )}
-                                <RichText
-                                    content={sec.tekst}
-                                    class={`mt-6 ${secBg.adaptClass}`}
-                                />
+                                {sec.tekst && (
+                                    <RichText
+                                        content={sec.tekst}
+                                        class={`mt-6 ${secBg.adaptClass}`}
+                                    />
+                                )}
+                                {hasList && (
+                                    <DiamondList
+                                        items={sec.diamantLijst}
+                                        class={`mt-6 ${secBg.adaptClass}`}
+                                    />
+                                )}
+                                {sec.knopTekst && sec.knopLink && (
+                                    <div class="mt-8">
+                                        <a
+                                            href={sec.knopLink}
+                                            class="tk-btn tk-btn-pink"
+                                        >
+                                            {sec.knopTekst}
+                                        </a>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -493,23 +781,170 @@ function getSectionBg(achtergrond: string | undefined) {
             );
         }
 
-        case "contactSection":
+        // 11. CASES GRID (Laatste klantcases)
+        case "casesGrid": {
+            const items = klantcases.slice(0, sec.aantal || 6);
+            return (
+                <section
+                    data-bg={secBg.dataBg}
+                    class="tk-section w-full px-6 lg:px-[50px]"
+                >
+                    <div class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2">
+                        {items.map((item: any, idx: number) => (
+                            <KlantcaseCard item={item} priority={idx < 2} />
+                        ))}
+                    </div>
+                </section>
+            );
+        }
+
+        // 12. PRICING COLUMNS (Prijskaarten)
+        case "pricingColumns": {
+            const Tag = resolveHeadingTag(sec.titelTag, "h2");
+            const PrijsTag = resolveHeadingTag(sec.prijsTag, "h3");
+            const showDiamond = Boolean(sec.diamantje);
+            const kaarten = sec.kaarten || [];
+            const isThreeOrMore = kaarten.length >= 3;
+
+            return (
+                <section data-bg={secBg.dataBg} class="py-12 lg:py-24">
+                    <div class="tk-container">
+                        {sec.titel && (
+                            <div class="mb-14 grid lg:grid-cols-12">
+                                <div class="lg:col-span-8">
+                                    <Tag
+                                        class={`${secBg.adaptClass} ${
+                                            showDiamond
+                                                ? "tk-heading-diamond"
+                                                : "tk-no-diamond"
+                                        }`}
+                                    >
+                                        {sec.titel}
+                                    </Tag>
+                                </div>
+                            </div>
+                        )}
+
+                        <div class="grid lg:grid-cols-12">
+                            <div
+                                class={
+                                    isThreeOrMore
+                                        ? "grid gap-8 md:grid-cols-3 lg:col-span-12 lg:gap-10"
+                                        : "grid gap-8 md:grid-cols-2 lg:col-span-12 lg:gap-10"
+                                }
+                            >
+                                {kaarten.map((kaart: any) => (
+                                    <div
+                                        class={`flex flex-col justify-between bg-white p-8 text-tk-dark sm:p-10 ${
+                                            kaart.uitgelicht
+                                                ? "shadow-[0_0_60px_3px_rgba(0,0,0,0.16)]"
+                                                : ""
+                                        }`}
+                                    >
+                                        <div>
+                                            {kaart.label && (
+                                                <h6 class="tk-no-diamond mb-2 text-tk-pink">
+                                                    {kaart.label}
+                                                </h6>
+                                            )}
+                                            {kaart.prijs && (
+                                                <PrijsTag class="tk-no-diamond text-tk-dark">
+                                                    {kaart.prijs}
+                                                </PrijsTag>
+                                            )}
+                                            {kaart.subtitel && (
+                                                <p class="mt-4 font-light text-tk-dark/85">
+                                                    {kaart.subtitel}
+                                                </p>
+                                            )}
+                                            {kaart.kenmerken && (
+                                                <RichText
+                                                    content={kaart.kenmerken}
+                                                    class="mt-6 text-tk-dark"
+                                                />
+                                            )}
+                                        </div>
+
+                                        {kaart.knopTekst && kaart.knopLink && (
+                                            <div class="mt-8">
+                                                <a
+                                                    href={kaart.knopLink}
+                                                    class={
+                                                        kaart.knopKleur ===
+                                                        "pink"
+                                                            ? "tk-btn tk-btn-pink"
+                                                            : "tk-btn !bg-tk-dark !text-[#F6F6F6] hover:!border-tk-pink hover:!bg-tk-pink"
+                                                    }
+                                                >
+                                                    {kaart.knopTekst}
+                                                </a>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // 13. APPOINTMENT CAL (Afspraak maken met Cal.com)
+        case "appointmentCal": {
+            const Tag = resolveHeadingTag(sec.titelTag, "h2");
             return (
                 <div data-bg={secBg.dataBg}>
+                    <AppointmentCal
+                        titel={sec.titel}
+                        titelTag={Tag}
+                        diamantje={Boolean(sec.diamantje)}
+                        tekst={sec.tekst}
+                        disclaimerTitel={sec.disclaimerTitel}
+                        disclaimerTekst={sec.disclaimerTekst}
+                        calLink={sec.calLink}
+                    />
+                </div>
+            );
+        }
+
+        // 14. CONTACT FORM
+        case "contactForm":
+            return (
+                <div>
                     <ContactForm
                         titel={sec.titel}
                         intro={sec.intro}
                         tekst={sec.tekst}
+                        achtergrond={secBg.dataBg}
                     />
                 </div>
             );
 
-        case "faqSection":
+        // 15. FAQ LIST
+        case "faqList":
             return (
                 <div data-bg={secBg.dataBg}>
                     <FaqAccordion titel={sec.titel} faqs={faqs} />
                 </div>
             );
+
+        // 16. FAQ GROUPED (Alle FAQ's gegroepeerd per label/thema)
+        case "faqGrouped": {
+            const bron =
+                Array.isArray(alleFaqs) && alleFaqs.length > 0
+                    ? alleFaqs
+                    : faqs;
+            return (
+                <div data-bg={secBg.dataBg}>
+                    <FaqGrouped
+                        faqs={normalizeFaqsForGrouped(bron)}
+                        volgorde={sec.themaVolgorde || []}
+                        kolommen={sec.kolommen || 3}
+                        accordionScope="page"
+                    />
+                </div>
+            );
+        }
 
         default:
             return null;

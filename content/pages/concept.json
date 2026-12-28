@@ -3,16 +3,18 @@
   "seoDescription": "Hoe zorg je ervoor dat jouw doelgroep ziet wat jouw merk anders maakt dan anderen? Alles begint bij een goed verhaal en ijzersterk concept.",
   "sections": [
     {
+      "achtergrond": "default",
       "titel": "Concept",
       "titelTag": "h2",
       "diamantje": false,
       "introRich": "Hoe zorg je ervoor dat jouw doelgroep ziet wat jouw merk anders maakt dan anderen? Dat ze kiezen voor jou om waar jullie als merk voor staan? Of het nou gaat over het aantrekken van nieuwe collega’s, klanten of partners, alles begint bij een goed verhaal en ijzersterk concept.\n",
-      "_template": "pageHeader"
+      "_template": "heroPage"
     },
     {
+      "achtergrond": "default",
       "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-scaled.jpg",
       "alt": "Concept brainstorm op whiteboard bij Tweekoppig",
-      "_template": "containerImage"
+      "_template": "imageContainer"
     },
     {
       "achtergrond": "default",
@@ -38,7 +40,7 @@
           "tekst": "Organisaties groeien. Ambities veranderen. Als je voelt 'dat wat we vertellen, past niet meer bij wie we zijn', ben je toe aan een nieuw verhaal. Een verhaal dat je op een passende manier vertelt met een goed concept. Zodat alles wat je gaat doen, klopt bij jullie ambities, én bij wie jullie zijn.\n"
         }
       ],
-      "_template": "threeColumnFeatures"
+      "_template": "iconColumns"
     },
     {
       "achtergrond": "default",
@@ -50,20 +52,23 @@
       "kolom1Tekst": "Een succesvolle organisatie bouw je op een ijzersterk concept. Het geeft richting aan alles wat je doet. Daarmee is het concept hét fundament van jouw merk en al jouw (marketing)activiteiten.\n\nEen passend concept is er niet zomaar. Het vraagt radicale eerlijkheid over wie je bent, waar je als merk voor staat en wat je wil bereiken.\n",
       "kolom2Titel": "Creategie slaat de brug tussen strategie en creativiteit",
       "kolom2Tekst": "Jouw concept slaat de brug tussen strategie en creatieve uitvoer. Wij noemen dat creategie, oftewel; strategisch toegepaste creativiteit. Want een strategie is zo sterk als de uitvoer. Een concept waarborgt jouw strategie en vormt de blauwdruk voor alles wat je doet. Zodat je de juiste doelgroep bereikt, overtuigt en bindt. Lees hier waarom marketing niet gaat over middelen maar over het doorleven van een ijzersterk concept.\n",
-      "_template": "titleTextDarkBox"
+      "_template": "splitDarkColumns"
     },
     {
-      "achtergrond": "default",
+      "achtergrond": "lavender",
       "quote": "Informatie zonder emotie beklijft niet",
       "quoteTag": "default",
       "auteur": "- Takis, Tweekoppig -",
       "quoteKleur": "pink",
-      "_template": "quoteBlock"
+      "_template": "quote"
     },
     {
       "achtergrond": "default",
+      "sectieTitel": "",
+      "sectieTitelTag": "h2",
+      "diamantje": false,
       "titel": "Jouw verhaal, emotioneel geladen",
-      "titelTag": "h1",
+      "titelTag": "h2",
       "tekst": "Een goed concept vangt de aandacht van jouw doelgroep én beklijft. Het 'doet' iets met je.\n\nMaar hoe herken je en goed concept? Als je als merk een beetje buikpijn krijgt van het idee. Je voelt 'als ik dit doe vinden mensen dit heel tof, óf ik schrik ze af'. En dat is precies wat je wil. Alleen zo laat je zien dat je anders bent. Waar je voor staat en wie je wil bereiken.\n",
       "afsluitRegel": "Klaar om jouw verhaal stevig neer te zetten?",
       "knopTekst": "Plan een kennismaking",
@@ -71,29 +76,34 @@
       "blokTitel": "Conceptontwikkeling",
       "blokTitelTag": "default",
       "blokTekst": "Ieder concept is maatwerk. Afhankelijk van jouw situatie, start een conceptontwikkelingstraject vanaf €2.500,- excl. btw.\n",
-      "_template": "ctaDarkBox"
+      "_template": "ctaDarkCard"
     },
     {
       "achtergrond": "lavender",
       "positie": "fotoLinks",
       "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-scaled.jpg",
       "alt": "Creatieve uitvoer op basis van concept",
+      "afbeeldingWeergave": "vullend",
+      "afbeeldingRatio": "16:9",
       "titel": "Creatieve uitvoer als logisch vervolg",
+      "diamantje": true,
       "tekst": "Als het concept staat, is creatieve uitvoer een logisch vervolg. Je weet precies wat je op je website moet vertellen, welke kanalen je wil inzetten, welke content je nodig hebt en welke middelen je gaat gebruiken om jouw doelgroep te bereiken.\n\nJouw concept is dé leidraad voor al jouw (marketing)activiteiten. Benieuwd waarmee we andere organisaties hielpen? Bekijk ons werk.\n",
-      "_template": "mediaTextSplit"
+      "knopTekst": "",
+      "knopLink": "",
+      "_template": "mediaSplit"
     },
     {
       "achtergrond": "gray",
       "titel": "Plan jouw kennismaking",
       "intro": "In 30 minuten helder of wij een match zijn",
       "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.\n",
-      "_template": "contactSection"
+      "_template": "contactForm"
     },
     {
       "achtergrond": "white",
       "titel": "Dit wil je misschien ook nog weten",
       "paginaUri": "/concept/",
-      "_template": "faqSection"
+      "_template": "faqList"
     }
   ]
 }

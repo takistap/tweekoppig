@@ -1,0 +1,41 @@
+{
+  "seoTitle": "Veelgestelde vragen — Tweekoppig",
+  "seoDescription": "Check onze veelgestelde vragen of neem direct contact met ons op. Dan komen we snel bij je terug.",
+  "sections": [
+    {
+      "achtergrond": "default",
+      "titel": "Veelgestelde vragen",
+      "titelTag": "h2",
+      "diamantje": false,
+      "introRich": "Vragen? Stel ze gerust. Eerst zelf wat meer informatie opdoen? Check de lijst hieronder.\n",
+      "toonLinkedIn": false,
+      "linkedinLinks": [],
+      "_template": "heroPage"
+    },
+    {
+      "achtergrond": "default",
+      "kolommen": 3,
+      "themaVolgorde": [
+        "Videografie",
+        "Fotografie",
+        "Marketing",
+        "Campagne",
+        "Web",
+        "Concept",
+        "Find your hero story",
+        "Interactieve video",
+        "Retainer",
+        "Discoverysessie"
+      ],
+      "_template": "faqGrouped"
+    },
+    {
+      "achtergrond": "white",
+      "titel": "Plan jouw kennismaking",
+      "titelTag": "default",
+      "intro": "In 30 minuten helder of wij een match zijn",
+      "tekst": "Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen.\n",
+      "_template": "contactForm"
+    }
+  ]
+}

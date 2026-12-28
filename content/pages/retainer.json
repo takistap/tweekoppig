@@ -1,0 +1,193 @@
+{
+  "seoTitle": "Retainer — Tweekoppig",
+  "seoDescription": "Strategisch sparren, exclusief voor beslissers. Samen brengen we jouw helderheid terug zodat jij blokkades en niet-helpende patronen kunt doorbreken.",
+  "sections": [
+    {
+      "achtergrond": "default",
+      "titel": "Strategisch sparren, exclusief voor beslissers",
+      "titelTag": "h2",
+      "diamantje": false,
+      "introRich": "**De juiste beslissingen neem je vanuit helderheid.** Maar wat nou als je niet helder ziet wat echt belangrijk is? En je niemand hebt die 100% eerlijk met je is? Dan sta je er alleen voor. Terwijl helderheid zelden iets is dat je alleen bereikt. Samen brengen we jouw helderheid terug zodat jij blokkades en niet-helpende patronen kunt doorbreken.\n",
+      "_template": "heroPage"
+    },
+    {
+      "achtergrond": "default",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2026/06/frionnet-20251024-1230-lr.jpg",
+      "alt": "Takis en Floor van Tweekoppig",
+      "_template": "imageContainer"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "Herkenbaar?",
+      "titelTag": "h2",
+      "diamantje": true,
+      "itemTitelTag": "default",
+      "items": [
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Intake.svg",
+          "icoonAlt": "Veel doen maar niet vooruit komen",
+          "titel": "“Ik doe heel veel, maar ik heb het gevoel dat ik niet vooruit kom.”",
+          "tekst": "Je verzandt in details waarvan je weet dat ze niet belangrijk zijn, maar je mist de helderheid om te zien wat er echt toe doet. Niemand in je omgeving daagt je echt uit om verder te kijken dan de brandjes die nu geblust moeten worden.\n"
+        },
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Inzicht.svg",
+          "icoonAlt": "Richting missen",
+          "titel": "“Ik voel dat we richting missen in alles wat we doen.”",
+          "tekst": "Je trekt niet de juiste klanten aan, collega’s aarden niet en het verhaal is iedere week anders. Je weet dat je zonder heldere strategie als een kip zonder kop werkt. Dat als jij geen richting geeft, niemand echt weet wat er moet gebeuren. En toch lukt het je niet om deze helderheid te vinden.\n"
+        },
+        {
+          "icoonUrl": "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
+          "icoonAlt": "Nieuwe richting inslaan",
+          "titel": "“Ik wil een nieuwe richting inslaan, maar iedereen werpt barrières op.”",
+          "tekst": "Je voelt dat jullie toe zijn aan een nieuwe richting, maar het lukt niet om medestanders te vinden. Niet omdat je idee niet goed is, maar omdat ze hun eigen verantwoordelijkheden en to-do-lijsten hebben. Verandering is moeilijk, dus weerstand is logisch.\n"
+        }
+      ],
+      "_template": "iconColumns"
+    },
+    {
+      "achtergrond": "lavender",
+      "positie": "fotoLinks",
+      "wpMediaUrl": "https://tweekoppig.nl/wp-content/uploads/2024/12/frionnet-20230926-7795-hr-scaled.jpg",
+      "alt": "Floor en Takis brainstorm",
+      "afbeeldingWeergave": "vullend",
+      "afbeeldingRatio": "16:9",
+      "titel": "Zorg dat iedere beslissing je een stap dichter bij jouw doel brengt",
+      "titelTag": "h2",
+      "diamantje": true,
+      "tekst": "Werken met ons betekent iedere maand een sessie met ons. Een sessie waarvan jij de agenda bepaalt en wij je helpen te zien wat er echt toe doet. Geen raamwerk, geen vast stappenplan, geen actielijst. Zodat jij weer helder ziet wat je volgende stap is.\n\nJe hebt de hele maand ongelimiteerd toegang tot onze kritische breinen via Whatsapp. Stel ons de vragen die niet kunnen wachten, toets ideeën of leg ons jouw uitdagingen voor. Wij spiegelen, zien wat anderen niet zien en zeggen wat anderen niet kunnen zeggen. Omdat wij geen enkel belang hebben bij het antwoord.\n\nHulp nodig in jouw organisatie? Leun op ons netwerk van ondernemers, beslissers en creatieven.\n",
+      "knopTekst": "",
+      "knopLink": "",
+      "_template": "mediaSplit"
+    },
+    {
+      "achtergrond": "default",
+      "sectieTitel": "Jij doet het werk, wij staan naast je",
+      "sectieTitelTag": "default",
+      "diamantje": true,
+      "titel": "Tweekoppig retainer",
+      "titelTag": "h4",
+      "tekst": "Wij werken met maximaal 8 klanten. Zo garanderen we onze beschikbaarheid én aandacht voor wat jij en jouw organisatie nodig hebben. Tussen onze sessies door zijn we met jouw merk bezig. We houden onze oren en ogen open voor kansen.\n\n#### Jouw verhaal wordt ons verhaal\n",
+      "afsluitRegel": "",
+      "knopTekst": "",
+      "knopLink": "",
+      "blokTitel": "Wereldwijde toegang tot ons",
+      "blokTitelTag": "h5",
+      "blokTekst": "Waar je ook zit, wij zijn altijd een appje, mailtje of belletje van je verwijderd. Periodiek vind je ons in het buitenland. Check de agenda om te zien of we binnenkort bij jou in de buurt zijn.\n",
+      "_template": "ctaDarkCard"
+    },
+    {
+      "achtergrond": "default",
+      "titel": "",
+      "titelTag": "default",
+      "diamantje": false,
+      "prijsTag": "default",
+      "kaarten": [
+        {
+          "label": "",
+          "prijs": "€1.999,-",
+          "subtitel": "excl. btw per maand, maandelijks opzegbaar",
+          "kenmerken": "* **maandelijkse sessie** – 2 uur bij ons in de studio of online\n* ongelimiteerde Whatsapp toegang\n* toegang tot ons netwerk van founders, beslissers en creatieven\n* doorlopend ongevraagd advies\n",
+          "uitgelicht": true,
+          "knopTekst": "Plan een kennismaking",
+          "knopLink": "#kennismaking",
+          "knopKleur": "dark"
+        },
+        {
+          "label": "",
+          "prijs": "€4.250,-",
+          "subtitel": "excl. btw per maand, maandelijks opzegbaar",
+          "kenmerken": "* **wekelijkse sessie** – 2 uur bij ons in de studio of online\n* ongelimiteerde Whatsapp toegang\n* toegang tot ons netwerk van founders, beslissers en creatieven\n* doorlopend ongevraagd advies\n",
+          "uitgelicht": false,
+          "knopTekst": "Plan een kennismaking",
+          "knopLink": "#kennismaking",
+          "knopKleur": "dark"
+        }
+      ],
+      "_template": "pricingColumns"
+    },
+    {
+      "achtergrond": "default",
+      "sectieTitel": "Check onze internationale agenda",
+      "sectieTitelTag": "default",
+      "diamantje": true,
+      "titel": "",
+      "titelTag": "default",
+      "tekst": "",
+      "diamantLijst": [
+        {
+          "tekst": "Bangkok, Thailand 2024",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Barcelona, Spanje 2024",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Taipei, Taiwan 2025",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Berlin, Duitsland 2025",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Barcelona, Spanje 2025",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Antwerpen, België 2026",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Lissabon, Portugal 2026",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Seoul, Korea 2026",
+          "doorgestreept": true
+        },
+        {
+          "tekst": "Valencia, Spain 2026",
+          "doorgestreept": false
+        },
+        {
+          "tekst": "Los Angeles, Verenigde Staten 2026",
+          "doorgestreept": false
+        },
+        {
+          "tekst": "Tokyo, Japan 2027",
+          "doorgestreept": false
+        },
+        {
+          "tekst": "London, Verenigd Koninkrijk 2027",
+          "doorgestreept": false
+        }
+      ],
+      "afsluitRegel": "",
+      "knopTekst": "",
+      "knopLink": "",
+      "blokTitel": "Niet bij jou in de buurt?",
+      "blokTitelTag": "h5",
+      "blokTekst": "Je kunt ook op afstand met ons werken. Gaan we een doorlopende samenwerking aan? Dan zetten we jouw standplaats graag op onze agenda.\n",
+      "_template": "ctaDarkCard"
+    },
+    {
+      "achtergrond": "gray",
+      "titel": "Klaar om patronen te doorbreken en te doen wat nodig is?",
+      "titelTag": "default",
+      "diamantje": false,
+      "tekst": "Plan een kennismakingsgesprek. In 30 minuten weten we of we een match zijn. Voelt het voor ons allemaal goed? Dan bespreken we onze volgende stap.\n\nVul je contactgegevens, en vraag, hiernaast in. Of bel ons op +31 (0)6 58 91 32 59.\n",
+      "disclaimerTitel": "De vette disclaimer",
+      "disclaimerTekst": "Werken met ons werkt alleen als je openstaat voor verandering. Als je bereid bent om te doen wat nodig is om te veranderen. Want inzicht is het begin, actie bepaalt of je jouw blokkades en niet-helpende patronen daadwerkelijk doorbreekt.\n",
+      "calLink": "tweekoppig/kennismaking",
+      "_template": "appointmentCal"
+    },
+    {
+      "achtergrond": "gray",
+      "titel": "Dit wil je misschien ook nog weten",
+      "titelTag": "default",
+      "paginaUri": "/retainer/",
+      "_template": "faqList"
+    }
+  ]
+}

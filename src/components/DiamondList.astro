@@ -1,0 +1,42 @@
+---
+interface DiamondItem {
+    tekst: string;
+    doorgestreept?: boolean;
+    link?: string;
+}
+
+interface Props {
+    items: DiamondItem[];
+    class?: string;
+}
+
+const { items = [], class: className = "" } = Astro.props;
+---
+
+{items.length > 0 && (
+    <ul class={`tk-list-styled ${className}`}>
+        {items.map((item) => {
+            if (!item?.tekst) return null;
+            const content = item.doorgestreept ? (
+                <s class="line-through opacity-75">{item.tekst}</s>
+            ) : (
+                <span>{item.tekst}</span>
+            );
+
+            return (
+                <li>
+                    {item.link ? (
+                        <a
+                            href={item.link}
+                            class="transition-colors hover:text-tk-pink"
+                        >
+                            {content}
+                        </a>
+                    ) : (
+                        content
+                    )}
+                </li>
+            );
+        })}
+    </ul>
+)}
