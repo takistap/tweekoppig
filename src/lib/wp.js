@@ -1,4 +1,5 @@
 const WP_GRAPHQL_URL = import.meta.env.WP_GRAPHQL_URL || 'https://tweekoppig.nl/graphql';
+export const BUNNY_LIBRARY_ID = import.meta.env.PUBLIC_BUNNY_LIBRARY_ID || '';
 
 // In-memory cache zodat dev-reloads en meerdere pagina's niet telkens 5s op WordPress wachten
 const queryCache = new Map();
@@ -37,6 +38,24 @@ export function clearWpCache() {
   queryCache.clear();
 }
 
+export function getBunnyEmbedUrl(bunnyId, libraryId = BUNNY_LIBRARY_ID, options = {}) {
+  const raw = (bunnyId || '').trim();
+  const resolvedLibraryId = (libraryId || '').trim();
+  if (!raw || !resolvedLibraryId) return '';
+
+  const prefixed = raw.replace(/^bunny:/i, '');
+  const urlMatch = prefixed.match(/(?:mediadelivery\.net|bunnycdn\.com)\/(?:embed|play)\/[^/]+\/([a-zA-Z0-9-]+)/i);
+  const videoId = urlMatch?.[1] || (/^[a-zA-Z0-9_-]{6,}$/.test(prefixed) ? prefixed : '');
+  if (!videoId) return '';
+
+  const autoplay = options.autoplay ?? false;
+  const muted = options.muted ?? false;
+  const preload = options.preload ?? true;
+  const responsive = options.responsive ?? true;
+
+  return `https://player.mediadelivery.net/embed/${libraryId}/${videoId}?autoplay=${autoplay}&loop=false&muted=${muted}&preload=${preload}&responsive=${responsive}`;
+}
+
 const KLANTCASE_CARD_FIELDS = `
   title
   slug
@@ -56,6 +75,7 @@ const KLANTCASE_CARD_FIELDS = `
       }
     }
     uitgelicht
+    bunnyId
     projectUitleg
     uspIcons
     groteVideo
@@ -271,6 +291,7 @@ export async function getKlantcaseBySlug(slug) {
                 sourceUrl
               }
             }
+            bunnyId
             groteIvory
             groteFoto {
               node {

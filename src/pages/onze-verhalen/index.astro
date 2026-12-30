@@ -56,7 +56,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                 class="grid gap-x-12 gap-y-28 md:grid-cols-2 md:gap-x-16 lg:grid-cols-3 lg:gap-y-32 xl:gap-x-20"
                 data-per-page={POSTS_PER_PAGE}
             >
-                {posts.map((post, idx) => {
+                {posts.map((post: any, idx: number) => {
                     const image = post.featuredImage?.node;
                     const excerpt = stripHtmlAndTrim(post.excerpt, 20);
                     const href = `/verhalen/${post.slug}/`;

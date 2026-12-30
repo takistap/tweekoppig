@@ -1,0 +1,160 @@
+---
+interface Props {
+    videoId?: string;
+    libraryId?: string;
+    fallbackEmbed?: string;
+    posterUrl?: string;
+    title?: string;
+    autoplayOnClick?: boolean;
+}
+
+const {
+    videoId = "",
+    libraryId = import.meta.env.PUBLIC_BUNNY_LIBRARY_ID || "",
+    fallbackEmbed = "",
+    posterUrl = "",
+    title = "Video",
+    autoplayOnClick = true,
+} = Astro.props;
+
+function extractBunnyId(input: string): string {
+    const clean = (input || "").trim();
+    if (!clean) return "";
+
+    const prefixed = clean.replace(/^bunny:/i, "");
+    const urlMatch = prefixed.match(
+        /(?:player\.mediadelivery\.net|iframe\.mediadelivery\.net|video\.bunnycdn\.com)\/(?:embed|play)\/[^/]+\/([a-zA-Z0-9-]+)/i,
+    );
+    if (urlMatch?.[1]) return urlMatch[1];
+
+    const srcMatch = prefixed.match(
+        /src=["']([^"']*mediadelivery\.net[^"']*)["']/i,
+    );
+    if (srcMatch?.[1]) {
+        const m = srcMatch[1].match(
+            /\/(?:embed|play)\/[^/]+\/([a-zA-Z0-9-]+)/i,
+        );
+        if (m?.[1]) return m[1];
+    }
+
+    return /^[a-zA-Z0-9_-]{6,}$/.test(prefixed) ? prefixed : "";
+}
+
+function extractFallbackSrc(raw: string): string {
+    const clean = (raw || "").trim();
+    if (!clean) return "";
+    const match = clean.match(/src=["']([^"']+)["']/i);
+    return match?.[1] || (clean.startsWith("http") ? clean : "");
+}
+
+const resolvedBunnyId =
+    extractBunnyId(videoId) || extractBunnyId(fallbackEmbed);
+const resolvedLibraryId = (libraryId || "").trim();
+
+const embedUrl =
+    resolvedBunnyId && resolvedLibraryId
+        ? `https://player.mediadelivery.net/embed/${resolvedLibraryId}/${resolvedBunnyId}?autoplay=${autoplayOnClick ? "true" : "false"}&loop=false&muted=false&preload=true&responsive=true`
+        : extractFallbackSrc(fallbackEmbed);
+
+const playerId = `tk-bunny-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+{embedUrl ? (
+    <div
+        id={playerId}
+        class="tk-video-facade group/video relative flex aspect-video w-full cursor-pointer items-center justify-center overflow-hidden bg-tk-dark"
+        data-bunny-facade
+        data-embed-url={embedUrl}
+        data-title={title}
+        data-loaded="false"
+    >
+        {posterUrl && (
+            <img
+                src={posterUrl}
+                alt={title}
+                class="tk-facade-poster absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300"
+                loading="eager"
+                fetchpriority="high"
+            />
+        )}
+
+        <button
+            type="button"
+            data-bunny-play
+            aria-label={`Speel video: ${title}`}
+            class="tk-play-btn relative z-20 flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-tk-pink bg-tk-pink text-white shadow-lg transition-all duration-300 group-hover/video:scale-110 group-hover/video:border-white/40 group-hover/video:bg-white/20 group-hover/video:backdrop-blur-xs"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                class="ml-1 h-7 w-7"
+                aria-hidden="true"
+            >
+                <path
+                    fill-rule="evenodd"
+                    d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653Z"
+                    clip-rule="evenodd"
+                />
+            </svg>
+        </button>
+    </div>
+) : null}
+
+<script>
+    function initBunnyFacades() {
+        document
+            .querySelectorAll<HTMLElement>(
+                "[data-bunny-facade]:not([data-bound])",
+            )
+            .forEach((facade) => {
+                facade.dataset.bound = "true";
+
+                const activate = () => {
+                    if (facade.dataset.loaded === "true") return;
+                    const embedUrl = facade.dataset.embedUrl;
+                    if (!embedUrl) return;
+
+                    facade.dataset.loaded = "true";
+                    facade.classList.remove("cursor-pointer");
+
+                    const iframe = document.createElement("iframe");
+                    iframe.src = embedUrl;
+                    iframe.title = facade.dataset.title || "Video";
+                    iframe.loading = "eager";
+                    iframe.allow =
+                        "accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;";
+                    iframe.allowFullscreen = true;
+                    iframe.className = "h-full w-full border-0";
+
+                    facade.replaceChildren(iframe);
+                };
+
+                facade.addEventListener("click", activate);
+                facade
+                    .querySelector<HTMLButtonElement>("[data-bunny-play]")
+                    ?.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        activate();
+                    });
+            });
+    }
+
+    window.addEventListener("tk:pause-videos-in", (e: Event) => {
+        const detail = (e as CustomEvent<{ container?: HTMLElement }>).detail;
+        const container = detail?.container;
+        if (!container) return;
+
+        container
+            .querySelectorAll<HTMLElement>(
+                "[data-bunny-facade][data-loaded='true']",
+            )
+            .forEach((facade) => {
+                const iframe = facade.querySelector("iframe");
+                if (iframe) iframe.src = "about:blank";
+            });
+    });
+
+    initBunnyFacades();
+    document.addEventListener("astro:page-load", initBunnyFacades);
+</script>

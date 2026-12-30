@@ -1,13 +1,14 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import VideoFacade from "../../components/VideoFacade.astro";
+import BunnyVideo from "../../components/BunnyVideo.astro";
 import ContactForm from "../../components/ContactForm.astro";
 import KlantcaseCard from "../../components/KlantcaseCard.astro";
 import { getAlleKlantcases, getKlantcaseBySlug } from "../../lib/wp.js";
 
 export async function getStaticPaths() {
     const cases = await getAlleKlantcases();
-    return cases.map((item) => ({
+    return cases.map((item: any) => ({
         params: { slug: item.slug },
     }));
 }
@@ -32,9 +33,7 @@ function normalizeClient(raw: unknown): string {
 const currentClient = normalizeClient(fields.opdrachtgever);
 const currentClientLower = currentClient.toLowerCase();
 
-// 2 willekeurige andere klantcases (oud of nieuw), exclusief huidige case en huidige opdrachtgever,
-// én onderling van verschillende opdrachtgevers
-const andereCases = alleCases.filter((item) => {
+const andereCases = alleCases.filter((item: any) => {
     if (!item || item.slug === slug) return false;
     const itemClient = normalizeClient(
         item.klantcaseFields?.opdrachtgever,
@@ -72,13 +71,11 @@ if (gerelateerdeCases.length < 2) {
     }
 }
 
-// Logo url (ondersteunt zowel directe URL-string als WPGraphQL media-node)
 const logoUrl =
     typeof fields.opdrachtgeverLogo === "string"
         ? fields.opdrachtgeverLogo
         : fields.opdrachtgeverLogo?.node?.sourceUrl || "";
 
-// Grote foto / poster
 const groteFotoUrl =
     fields.groteFoto?.node?.sourceUrl ||
     fields.videostill?.node?.sourceUrl ||
@@ -91,8 +88,11 @@ const groteFotoAlt =
     klantcase.featuredImage?.node?.altText ||
     klantcase.title;
 
-// Media-keuze bovenaan: video -> ivory -> foto
+// Stap 1 test: Bunny eerst, daarna fallback op groteVideo -> ivory -> foto
+const bunnyId = typeof fields.bunnyId === "string" ? fields.bunnyId.trim() : "";
+const heeftBunny = Boolean(bunnyId);
 const heeftVideo = Boolean(fields.groteVideo);
+
 const ivoryEmbedHtml =
     typeof fields.groteIvory === "string" &&
     fields.groteIvory.trim().startsWith("<")
@@ -103,12 +103,10 @@ const ivoryUrl =
         ? fields.groteIvory.trim()
         : "";
 
-// USP-lijst
 const usps = Array.isArray(fields.uspIcons)
     ? fields.uspIcons.filter(Boolean)
     : [];
 
-// Team 2K & Team Opdrachtgever
 const team2k: string[] = Array.isArray(fields.team2k)
     ? fields.team2k.filter(Boolean)
     : typeof fields.team2k === "string" && fields.team2k.trim()
@@ -128,7 +126,6 @@ const teamOpdrachtgever: string[] = Array.isArray(fields.teamOpdrachtgever)
             .filter(Boolean)
       : [];
 
-// Aanpak stappen (stap_1 t/m stap_8 -> stap1Titel / stap1Uitleg)
 const stappenData = fields.aanpakStappen || {};
 const stappen = [1, 2, 3, 4, 5, 6, 7, 8]
     .map((num) => {
@@ -144,7 +141,6 @@ const stappen = [1, 2, 3, 4, 5, 6, 7, 8]
     })
     .filter(Boolean) as { nummer: string; titel: string; uitleg: string }[];
 
-// Beeld 1, 2 en 3 -> dynamisch grid van 1, 2 of 3 kolommen
 const galerijBeelden = [fields.beeld1, fields.beeld2, fields.beeld3]
     .map((img) => {
         const url = typeof img === "string" ? img : img?.node?.sourceUrl || "";
@@ -169,7 +165,6 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
 
 <Layout title={`${klantcase.title} — Tweekoppig`}>
     <main>
-        <!-- 1. Top 3-koloms intro: Kleinere H1 zonder diamantje + Logo | Uitleg | USP-lijst -->
         <section class="tk-container pt-14 pb-12 lg:pt-20 lg:pb-16">
             <div class="grid items-start gap-10 lg:grid-cols-12">
                 <div class="lg:col-span-4">
@@ -210,10 +205,19 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
             </div>
         </section>
 
-        <!-- 2. Grote media bovenaan: VideoFacade, Ivory embed of grote foto -->
-        {(heeftVideo || ivoryEmbedHtml || ivoryUrl || groteFotoUrl) && (
+        {(heeftBunny ||
+            heeftVideo ||
+            ivoryEmbedHtml ||
+            ivoryUrl ||
+            groteFotoUrl) && (
             <section class="w-full px-6 pb-16 lg:px-[50px] lg:pb-24">
-                {heeftVideo ? (
+                {heeftBunny ? (
+                    <BunnyVideo
+                        videoId={bunnyId}
+                        posterUrl={groteFotoUrl}
+                        title={klantcase.title}
+                    />
+                ) : heeftVideo ? (
                     <VideoFacade
                         provider="auto"
                         mediaValue={fields.groteVideo}
@@ -250,7 +254,6 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
             </section>
         )}
 
-        <!-- 3. Subtitel / Projectkop + Team Tweekoppig & Team Opdrachtgever -->
         {(projectKop || team2k.length > 0 || teamOpdrachtgever.length > 0) && (
             <section class="tk-container pb-16 lg:pb-20">
                 {projectKop && (
@@ -295,7 +298,6 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
             </section>
         )}
 
-        <!-- 4. Onze aanpak blok + Oplossingstekst + 1/2/3-koloms galerij + Quote -->
         <section class="tk-container pb-16 lg:pb-24">
             {stappen.length > 0 && (
                 <div class="bg-tk-dark px-8 py-10 text-white lg:px-14 lg:py-12">
@@ -365,14 +367,12 @@ const quoteAuteur = (fields.opdrachtgeverMedewerker || "").trim();
             )}
         </section>
 
-        <!-- 5. Contactformulier op witte achtergrond -->
         <ContactForm
             titel="Plan jouw kennismaking"
             intro="In 30 minuten helder of wij een match zijn"
             tekst="Benieuwd of wij je kunnen helpen met jouw uitdaging? Plan een gratis intake en ontdek in 30 minuten of én hoe we jou kunnen helpen."
         />
 
-        <!-- 6. Meer werk zien? (Witte sectie boven footer met 2 willekeurige cases van verschillende opdrachtgevers) -->
         {gerelateerdeCases.length > 0 && (
             <section
                 data-bg="white"

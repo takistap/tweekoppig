@@ -4,7 +4,7 @@ import { getBlogPosts, getBlogPostBySlug } from "../../lib/wp.js";
 
 export async function getStaticPaths() {
     const posts = await getBlogPosts(100);
-    return posts.map((post) => ({
+    return posts.map((post: any) => ({
         params: { slug: post.slug },
     }));
 }
@@ -21,9 +21,9 @@ if (!post) {
 
 // Alle andere berichten op datum van nieuw naar oud, minus het huidige blogbericht
 const overigePosts = allePosts
-    .filter((item) => item.slug !== slug)
+    .filter((item: any) => item.slug !== slug)
     .sort(
-        (a, b) =>
+        (a: any, b: any) =>
             new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime(),
     );
 

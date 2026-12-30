@@ -1,4 +1,5 @@
 ---
+import BunnyVideo from "./BunnyVideo.astro";
 import VideoFacade from "./VideoFacade.astro";
 
 interface Props {
@@ -7,95 +8,133 @@ interface Props {
 }
 
 const { item, priority = false } = Astro.props;
+const fields = item?.klantcaseFields || {};
 
-const uspIconMap: Record<string, string> = {
+const rawClient = fields.opdrachtgever;
+const clientName = Array.isArray(rawClient) ? rawClient[0] : rawClient || "";
+
+const bunnyId = typeof fields.bunnyId === "string" ? fields.bunnyId.trim() : "";
+
+const videoRaw = fields.groteVideo || fields.groteIvory || "";
+const hasVideo = Boolean(bunnyId || videoRaw);
+
+const posterUrl =
+    fields.videostill?.node?.sourceUrl ||
+    fields.groteFoto?.node?.sourceUrl ||
+    item?.featuredImage?.node?.sourceUrl ||
+    "";
+
+const posterAlt =
+    fields.videostill?.node?.altText ||
+    fields.groteFoto?.node?.altText ||
+    item?.featuredImage?.node?.altText ||
+    item?.title ||
+    "Klantcase";
+
+const usps = Array.isArray(fields.uspIcons)
+    ? fields.uspIcons.filter(Boolean).slice(0, 3)
+    : [];
+
+const uspIcons: Record<string, string> = {
+    Strategie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
+    Concept: "https://tweekoppig.nl/wp-content/uploads/2026/01/Concept.svg",
+    Campagne: "https://tweekoppig.nl/wp-content/uploads/2026/01/Campagne.svg",
     Fotografie:
         "https://tweekoppig.nl/wp-content/uploads/2026/01/Fotografie.svg",
     Videografie:
         "https://tweekoppig.nl/wp-content/uploads/2026/01/Videografie.svg",
-    Strategie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Strategie.svg",
     "Interactieve video":
         "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
     Interactief:
         "https://tweekoppig.nl/wp-content/uploads/2026/01/Interactief.svg",
-    Campagne: "https://tweekoppig.nl/wp-content/uploads/2026/01/Campagne.svg",
     Web: "https://tweekoppig.nl/wp-content/uploads/2026/01/Web.svg",
-    Concept: "https://tweekoppig.nl/wp-content/uploads/2026/01/Concept.svg",
     Copy: "https://tweekoppig.nl/wp-content/uploads/2026/01/Copy.svg",
     Marketing: "https://tweekoppig.nl/wp-content/uploads/2026/01/Marketing.svg",
     Animatie: "https://tweekoppig.nl/wp-content/uploads/2026/01/Animatie.svg",
 };
 
-const fields = item.klantcaseFields || {};
-const klant = Array.isArray(fields.opdrachtgever)
-    ? fields.opdrachtgever[0] || ""
-    : fields.opdrachtgever || "";
-const poster =
-    item.featuredImage?.node?.sourceUrl ||
-    fields.videostill?.node?.sourceUrl ||
-    fields.groteFoto?.node?.sourceUrl ||
-    "";
-const allUsps: string[] = Array.isArray(fields.uspIcons) ? fields.uspIcons : [];
-const uspsToShow = allUsps.slice(0, 3);
+const caseUrl = `/klantcase/${item.slug}/`;
+const excerpt = (fields.projectUitleg || "").trim();
 ---
 
 <article
     class="tk-case-card flex flex-col"
-    data-client={klant}
-    data-usps={allUsps.join("|")}
+    data-client={clientName}
+    data-usps={usps.join("|")}
 >
-    <VideoFacade
-        provider={fields.videoProvider || "auto"}
-        mediaValue={fields.videoId || fields.videoUrl || ""}
-        videoRaw={fields.groteVideo}
-        ivoryRaw={fields.groteIvory}
-        posterUrl={poster}
-        alt={item.featuredImage?.node?.altText || item.title}
-        href={`/klantcase/${item.slug}/`}
-        priority={priority}
-    />
+    {bunnyId ? (
+        <BunnyVideo
+            videoId={bunnyId}
+            posterUrl={posterUrl}
+            title={item.title}
+        />
+    ) : hasVideo ? (
+        <div class="relative aspect-video w-full overflow-hidden bg-tk-dark">
+            <VideoFacade
+                provider="auto"
+                mediaValue={videoRaw}
+                videoRaw={videoRaw}
+                posterUrl={posterUrl}
+                alt={posterAlt}
+                priority={priority}
+            />
+        </div>
+    ) : posterUrl ? (
+        <div class="relative aspect-video w-full overflow-hidden bg-tk-dark">
+            <a
+                href={caseUrl}
+                class="group/img relative block h-full w-full overflow-hidden"
+            >
+                <img
+                    src={posterUrl}
+                    alt={posterAlt}
+                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover/img:scale-105"
+                    loading={priority ? "eager" : "lazy"}
+                    fetchpriority={priority ? "high" : "auto"}
+                />
+            </a>
+        </div>
+    ) : null}
 
     <!-- Titel links + USP icoontjes rechts -->
     <div class="mt-6 flex items-start justify-between gap-6">
         <div class="min-w-0 flex-1">
-            {klant && <h6 class="pb-2 text-tk-muted">{klant}</h6>}
+            {clientName && <h6 class="pb-2 text-tk-muted">{clientName}</h6>}
             <h4 class="tk-theme-adapt">
-                <a
-                    href={`/klantcase/${item.slug}/`}
-                    class="transition-opacity hover:opacity-75"
-                >
+                <a href={caseUrl} class="transition-opacity hover:opacity-75">
                     {item.title}
                 </a>
             </h4>
         </div>
 
-        {uspsToShow.length > 0 && (
+        {usps.length > 0 && (
             <div class="hidden shrink-0 items-start gap-4 sm:flex">
-                {uspsToShow.map((usp: string) =>
-                    uspIconMap[usp] ? (
+                {usps.map((usp: string) => {
+                    const iconSrc = uspIcons[usp];
+                    return (
                         <div class="flex w-[60px] flex-col items-center text-center">
-                            <img
-                                src={uspIconMap[usp]}
-                                alt={usp}
-                                class="mb-1 h-[30px] w-[30px] object-contain brightness-0"
-                                loading="lazy"
-                            />
+                            {iconSrc && (
+                                <img
+                                    src={iconSrc}
+                                    alt={usp}
+                                    class="mb-1 h-[30px] w-[30px] object-contain brightness-0"
+                                    loading="lazy"
+                                />
+                            )}
                             <span class="block text-[9px] leading-tight uppercase tk-theme-adapt">
                                 {usp}
                             </span>
                         </div>
-                    ) : null,
-                )}
+                    );
+                })}
             </div>
         )}
     </div>
 
     <!-- Beschrijving + knop altijd zichtbaar -->
     <div class="mt-4">
-        {fields.projectUitleg && (
-            <p class="opacity-80 tk-theme-adapt">{fields.projectUitleg}</p>
-        )}
-        <a href={`/klantcase/${item.slug}/`} class="mt-6 tk-btn">
+        {excerpt && <p class="opacity-80 tk-theme-adapt">{excerpt}</p>}
+        <a href={caseUrl} class="mt-6 tk-btn">
             Bekijk case
         </a>
     </div>

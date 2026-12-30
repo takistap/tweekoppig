@@ -11,7 +11,7 @@ const faqSec = sections.find((s: any) => s._template === "faqList");
 const [alleFaqs, faqs] = await Promise.all([
     hasFaqGrouped ? getAlleFaqs() : Promise.resolve([]),
     faqSec
-        ? getFaqsVoorPagina(faqSec.paginaUri || "/veel-gestelde-vragen/")
+        ? getFaqsVoorPagina((faqSec as { paginaUri?: string }).paginaUri || "/veel-gestelde-vragen/")
         : Promise.resolve([]),
 ]);
 ---

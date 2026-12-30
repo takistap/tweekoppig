@@ -165,7 +165,7 @@ const initialTotalPages = Math.ceil(alleCases.length / ITEMS_PER_PAGE);
                 class="grid items-start gap-y-24 gap-x-12 md:grid-cols-2"
                 data-per-page={ITEMS_PER_PAGE}
             >
-                {alleCases.map((item, idx) => (
+                {alleCases.map((item: any, idx: number) => (
                     <div
                         class={`tk-case-wrapper ${idx >= ITEMS_PER_PAGE ? "hidden" : ""}`}
                     >
